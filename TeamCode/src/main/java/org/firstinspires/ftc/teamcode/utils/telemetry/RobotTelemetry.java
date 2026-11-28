@@ -160,7 +160,8 @@ public class RobotTelemetry {
 
     /**
      * Transmits logged telemetry data to the Driver Station if {@link #readyToUpdate}
-     * returned {@code true} during current cycle.
+     * returned {@code true} during current cycle. Used only in a {@link com.qualcomm.robotcore.eventloop.opmode.LinearOpMode LinearOpMode}
+     * since an iterative {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode} automatically updates after every loop.
      */
     public void update() {
         if (readyToUpdate) {

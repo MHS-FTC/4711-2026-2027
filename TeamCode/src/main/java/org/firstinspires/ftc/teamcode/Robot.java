@@ -34,8 +34,6 @@ public class Robot {
         status.reportTelemetry(robotTelemetry);
         drivetrain.reportTelemetry(robotTelemetry);
         intake.reportTelemetry(robotTelemetry);
-
-        robotTelemetry.update();
     }
 
     public void toggleDebug(boolean buttonWasPressed) {
