@@ -12,20 +12,27 @@ import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.utils.telemetry.RobotTelemetry;
 
 public class Robot {
+    private boolean debug;
     private final RobotTelemetry robotTelemetry;
     public Status status;
     public Drivetrain drivetrain;
     public Intake intake;
+    public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry) {
+        this(hardwareMap, telemetry, RobotStatus.INIT, false);
+    }
     public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry, @NonNull RobotStatus initialStatus) {
-        robotTelemetry  = new RobotTelemetry(telemetry);
+        this(hardwareMap, telemetry, initialStatus, false);
+    }
+    public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry, boolean debug) {
+        this(hardwareMap, telemetry, RobotStatus.INIT, debug);
+    }
+    public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry, @NonNull RobotStatus initialStatus, boolean debug) {
+        this.debug = debug;
+        robotTelemetry  = new RobotTelemetry(telemetry, debug);
         status          = new Status(initialStatus);
         drivetrain      = new Drivetrain(hardwareMap);
         intake          = new Intake(hardwareMap);
 
-    }
-
-    public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry) {
-        this(hardwareMap, telemetry, RobotStatus.INIT);
     }
 
     public void reportTelemetry() {
@@ -36,9 +43,14 @@ public class Robot {
         intake.reportTelemetry(robotTelemetry);
     }
 
-    public void toggleDebug(boolean buttonWasPressed) {
-        if (buttonWasPressed) {
-            robotTelemetry.toggleDebug();
-        }
+    public void toggleDebug() {
+        debug = !debug;
+        robotTelemetry.toggleDebug();
     }
+    public void setDebug(boolean value) {
+        debug = value;
+        robotTelemetry.setDebug(value);
+    }
+
+    public boolean getDebug() { return debug; }
 }
