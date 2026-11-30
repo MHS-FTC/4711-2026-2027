@@ -9,18 +9,94 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.utils.telemetry.RobotTelemetry;
 import org.firstinspires.ftc.teamcode.utils.telemetry.TelemetryReporter;
 
+/**
+ * Subassembly that controls the driving system of the robot, making use of {@link DcMotorEx}.
+ * Assumes a standard mecanum wheel layout, forming an "x" overhead and an "O" from beneath.
+ * Contains and makes use of a {@link #slowMode} that slows down the robot speed by a {@link #slowFactor}.
+ *
+ * <p> Example Usage in OpMode:
+ * <pre>{@code
+ * @override
+ * public void init() {
+ *     drivetrain = new Drivetrain(harwareMap);
+ * }
+ *
+ * @override
+ * public void loop() {
+ *     drivetrain.toggleSlowMode(gamepad.right_bumper);
+ *     robot.drivetrain.drive(
+ *             -gamepad.left_stick_y,
+ *             gamepad.left_stick_x,
+ *             gamepad.right_stick_x
+ *     );
+ * }
+ * }</pre>
+ */
 public class Drivetrain implements TelemetryReporter {
+    /**
+     * The front left drivetrain motor as {@link DcMotorEx} to additional capability.
+     *
+     * @see #basicMotorSetup(HardwareMap)
+     */
     private DcMotorEx frontLeftDrive;
+
+    /**
+     * The front left drivetrain motor as {@link DcMotorEx} to additional capability.
+     *
+     * @see #basicMotorSetup(HardwareMap)
+     */
     private DcMotorEx frontRightDrive;
+
+    /**
+     * The front left drivetrain motor as {@link DcMotorEx} to additional capability.
+     *
+     * @see #basicMotorSetup(HardwareMap)
+     */
     private DcMotorEx rearLeftDrive;
+
+    /**
+     * The front left drivetrain motor as {@link DcMotorEx} to additional capability.
+     *
+     * @see #basicMotorSetup(HardwareMap)
+     */
     private DcMotorEx rearRightDrive;
+
+    /**
+     * Indication of whether slowMode is active or not. Controls whether the {@link slowFactor}
+     * is applied when setting the motor power.
+     *
+     * @see #setSlowMode(boolean)
+     * @see #toggleSlowMode()
+     * @see #toggleSlowMode(boolean)
+     */
     private boolean slowMode = false;
+
+    /**
+     * A ratio, less than 1 and greater than 0. Controls the degree to which the robot is slowed down.
+     * Application is controlled by {@link slowMode}.
+     *
+     * @see #setSlowFactor(double)
+     */
     private double slowFactor = 0.5;
 
+    /**
+     * Minimal constructor with a default {@link DcMotor.ZeroPowerBehavior} of
+     * {@link DcMotor.ZeroPowerBehavior#FLOAT FLOAT}
+     *
+     * @param hardwareMap   An instance of {@link HardwareMap} given by
+     * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
+     */
     public Drivetrain(@NonNull HardwareMap hardwareMap) {
         this(hardwareMap, DcMotor.ZeroPowerBehavior.FLOAT);
     }
 
+    /**
+     * Full constructor with no defaults.
+     *
+     * @param hardwareMap   An instance of {@link HardwareMap} given by
+     * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
+     * @param zeroPowerBehavior Enum value from {@link DcMotor.ZeroPowerBehavior}.
+     */
     public Drivetrain(@NonNull HardwareMap hardwareMap, @NonNull DcMotor.ZeroPowerBehavior zeroPowerBehavior) {
         basicMotorSetup(hardwareMap);
 
@@ -30,6 +106,12 @@ public class Drivetrain implements TelemetryReporter {
         rearRightDrive.setZeroPowerBehavior(zeroPowerBehavior);
     }
 
+    /**
+     * Used by constructor to quickly set up all four motors without repeating code.
+     *
+     * @param hardwareMap   An instance of {@link HardwareMap} given by
+     *      * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
+     */
     private void basicMotorSetup(@NonNull HardwareMap hardwareMap) {
         frontLeftDrive = hardwareMap.get(DcMotorEx.class, "frontLeftDrive");
         frontRightDrive = hardwareMap.get(DcMotorEx.class, "frontRightDrive");
@@ -41,6 +123,17 @@ public class Drivetrain implements TelemetryReporter {
         rearLeftDrive.setDirection(DcMotorEx.Direction.FORWARD);
         rearRightDrive.setDirection(DcMotorEx.Direction.REVERSE);
     }
+
+    /**
+     * Drives the drivetrain by setting motor power derived from the axis parameter values.
+     * Calculates motor power through standard mecanum wheel kinematics, making sure that the
+     * final power value is between -1 and 1, dividing by the larger denominator, maintaining
+     * the ratio between the different values. If {@link #slowMode} is {@code true}, multiplies
+     * every motor power value by the {@link #slowFactor}, decreasing speed equally.
+     * @param axial     Controls forward and backward drive.
+     * @param lateral   Controls left and right drive.
+     * @param yaw       Controls rotational drive.
+     */
      public void drive(double axial, double lateral, double yaw) {
         double max;
 
@@ -74,15 +167,38 @@ public class Drivetrain implements TelemetryReporter {
         rearRightDrive.setPower(rightRearPower);
      }
 
+    /**
+     * Setter for {@link #slowMode}. Useful for accepting gamepad button state.
+     *
+     * @param value Represents if {@link #slowMode} is active.
+     */
      public void setSlowMode(boolean value) { slowMode = value; }
-     public void toggleSlowMode() { slowMode = !slowMode; }
 
-     public void toggleSlowMode(boolean wasButtonPressed) {
-        if (wasButtonPressed) { toggleSlowMode(); }
+    /**
+     * Toggle for {@link #slowMode}. Useful for conditional statements in outside code.
+     */
+    public void toggleSlowMode() { slowMode = !slowMode; }
+
+    /**
+     * Toggle for {@link #slowMode}. Useful for accepting gamepad button presses or releases.
+     * @param wasButtonAction  Gamepad value of buttonWasPressed or buttonWasReleased.
+     */
+     public void toggleSlowMode(boolean wasButtonAction) {
+        if (wasButtonAction) { toggleSlowMode(); }
      }
 
+    /**
+     *
+     * @param value Double between 0 and 1 representing the new {@link #slowFactor}.
+     */
      public void setSlowFactor(double value) { slowFactor = value;}
 
+    /**
+     * Standardized {@link TelemetryReporter#reportTelemetry(RobotTelemetry) reportTelemetry} method
+     * with class specific data.
+     *
+     * @param telemetry The {@link RobotTelemetry} instance used to log subassembly data.
+     */
     @Override
     public void reportTelemetry(RobotTelemetry telemetry) {
         telemetry.addData("Drivetrain | SlowMode", slowMode);
