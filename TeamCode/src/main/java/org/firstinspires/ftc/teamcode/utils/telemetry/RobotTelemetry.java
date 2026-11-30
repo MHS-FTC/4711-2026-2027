@@ -85,7 +85,7 @@ public class RobotTelemetry {
      * @see RobotTelemetry(Telemetry, double, boolean)
      */
     public RobotTelemetry(@NonNull Telemetry telemetry) {
-        this(telemetry, 100);
+        this(telemetry, 100, false);
     }
 
     /**
@@ -99,6 +99,19 @@ public class RobotTelemetry {
      */
     public RobotTelemetry(@NonNull Telemetry telemetry, double updateIntervalMs) {
         this(telemetry, updateIntervalMs, false);
+    }
+
+    /**
+     * Creates a new RobotTelemetry instance with a custom update interval
+     * and debug mode disabled.
+     *
+     * @param telemetry The underlying FTC {@link Telemetry} object from the OpMode.
+     * @param debug     Whether debug data should be displayed initially.
+     * @see RobotTelemetry(Telemetry)
+     * @see RobotTelemetry(Telemetry, double, boolean)
+     */
+    public RobotTelemetry(@NonNull Telemetry telemetry, boolean debug) {
+        this(telemetry, 100, debug);
     }
 
     /**
