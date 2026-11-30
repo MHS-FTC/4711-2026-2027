@@ -82,6 +82,7 @@ public class RobotTelemetry {
      * and debug mode disabled. Initially set to false to avoid abrupt updates.
      * @param telemetry The underlying FTC {@link Telemetry} object from the OpMode.
      * @see RobotTelemetry(Telemetry, double)
+     * @see RobotTelemetry(Telemetry, boolean)
      * @see RobotTelemetry(Telemetry, double, boolean)
      */
     public RobotTelemetry(@NonNull Telemetry telemetry) {
@@ -95,6 +96,7 @@ public class RobotTelemetry {
      * @param telemetry         The underlying FTC {@link Telemetry} object from the OpMode.
      * @param updateIntervalMs  Minimum time in milliseconds between telemetry updates.
      * @see RobotTelemetry(Telemetry)
+     * @see RobotTelemetry(Telemetry, boolean)
      * @see RobotTelemetry(Telemetry, double, boolean)
      */
     public RobotTelemetry(@NonNull Telemetry telemetry, double updateIntervalMs) {
@@ -102,12 +104,13 @@ public class RobotTelemetry {
     }
 
     /**
-     * Creates a new RobotTelemetry instance with a custom update interval
-     * and debug mode disabled.
+     * Creates a new RobotTelemetry instance with a default update interval
+     * and custom debug mode.
      *
      * @param telemetry The underlying FTC {@link Telemetry} object from the OpMode.
      * @param debug     Whether debug data should be displayed initially.
      * @see RobotTelemetry(Telemetry)
+     * @see RobotTelemetry(Telemetry, double)
      * @see RobotTelemetry(Telemetry, double, boolean)
      */
     public RobotTelemetry(@NonNull Telemetry telemetry, boolean debug) {
@@ -122,6 +125,7 @@ public class RobotTelemetry {
      * @param debug             Whether debug data should be displayed initially.
      * @see RobotTelemetry(Telemetry)
      * @see RobotTelemetry(Telemetry, double)
+     * @see RobotTelemetry(Telemetry, boolean)
      */
     public RobotTelemetry(@NonNull Telemetry telemetry, double updateIntervalMs, boolean debug) {
         this.telemetry  = telemetry;
