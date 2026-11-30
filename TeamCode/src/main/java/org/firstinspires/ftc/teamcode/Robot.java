@@ -11,21 +11,105 @@ import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.utils.telemetry.RobotTelemetry;
 
+/**
+ * Represents the robot as a whole, containing subassemblies and other util objects. Accepts the
+ * {@link HardwareMap} and {@link Telemetry} instances from the
+ * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}. Automates the initialization of
+ * subassemblies and objects, simplifying the interface later on.
+ *
+ * <p>Example Usage:
+ * <pre>{@code
+ * @Override
+ * public void init() {
+ *     robot = new Robot(hardwareMap, telemetry);
+ * }
+ *
+ * @Override
+ * public void loop() {
+ *     robot.subassembly.action();
+ *     robot.action();
+ *
+ *     if (robot.variable) {
+ *         robot.otherSubassembly.action();
+ *     }
+ * }
+ * }</pre>
+ */
 public class Robot {
+    /**
+     * Debug value of the robot, can be used to trigger certain actions or events and can be set
+     * or toggled when desired.
+     *
+     * @see #toggleDebug()
+     * @see #setDebug(boolean)
+     */
     private boolean debug;
+    /**
+     * Telemetry wrapper to handle telemetry events.
+     *
+     * @see #reportTelemetry()
+     */
     private final RobotTelemetry robotTelemetry;
+
+    /**
+     * Status object to keep track of status and aid in debugging.
+     */
     public Status status;
+
+    /**
+     * Drivetrain subassembly that is initialized and handled automatically.
+     */
     public Drivetrain drivetrain;
+
+    /**
+     * Intake subassembly that is initialized and handled automatically.
+     */
     public Intake intake;
+
+    /**
+     * Minimal constructor with a default initial {@link RobotStatus} value of {@link RobotStatus#INIT}
+     * and a default initial {@link #debug} value of {@code false}.
+     *
+     * @param hardwareMap   An instance of {@link HardwareMap} given by
+     * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
+     * @param telemetry     The underlying FTC {@link Telemetry} object from the OpMode.
+     */
     public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry) {
         this(hardwareMap, telemetry, RobotStatus.INIT, false);
     }
+
+    /**
+     * Constructor with a default initial {@link #debug} value of {@code false}.
+     *
+     * @param hardwareMap   An instance of {@link HardwareMap} given by
+     * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
+     * @param telemetry     The underlying FTC {@link Telemetry} object from the OpMode.
+     */
     public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry, @NonNull RobotStatus initialStatus) {
         this(hardwareMap, telemetry, initialStatus, false);
     }
+
+    /**
+     * Constructor with a default initial {@link RobotStatus} value of {@link RobotStatus#INIT}.
+     *
+     * @param hardwareMap   An instance of {@link HardwareMap} given by
+     * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
+     * @param telemetry     The underlying FTC {@link Telemetry} object from the OpMode.
+     * @param debug         Whether debug actions occur initially.
+     */
     public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry, boolean debug) {
         this(hardwareMap, telemetry, RobotStatus.INIT, debug);
     }
+
+    /**
+     * Full constructor without defaults.
+     *
+     * @param hardwareMap   An instance of {@link HardwareMap} given by
+     * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
+     * @param telemetry     The underlying FTC {@link Telemetry} object from the OpMode.
+     * @param initialStatus Desired status to be initially set.
+     * @param debug         Whether debug actions occur initially.
+     */
     public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry, @NonNull RobotStatus initialStatus, boolean debug) {
         this.debug = debug;
         robotTelemetry  = new RobotTelemetry(telemetry, debug);
@@ -35,6 +119,11 @@ public class Robot {
 
     }
 
+    /**
+     * Calls the {@link org.firstinspires.ftc.teamcode.utils.telemetry.TelemetryReporter#reportTelemetry(RobotTelemetry) reportTelemetry(RobotTelemetry)}
+     * method from appropriate subassemblies all at once, passing the same {@link RobotTelemetry}
+     * instance to each one.
+     */
     public void reportTelemetry() {
         if (!robotTelemetry.shouldUpdate()) { return; }
 
@@ -43,10 +132,28 @@ public class Robot {
         intake.reportTelemetry(robotTelemetry);
     }
 
+    /**
+     * Inverts the robot's debug state value. Calls {@link RobotTelemetry#toggleDebug() toggleDebug()}
+     * from the {@link RobotTelemetry} instance, also updating its debug value.
+     *
+     * @see #debug
+     */
     public void toggleDebug() {
         debug = !debug;
         robotTelemetry.toggleDebug();
     }
+
+    /**
+     * Sets the debug state of the robot. Calls {@link RobotTelemetry#setDebug(boolean) toggleDebug(boolean)}
+     * from the {@link RobotTelemetry} instance, also updating its debug value. Works best with the
+     * boolean return value from {@link com.qualcomm.robotcore.hardware.Gamepad Gamepad} methods
+     * such as {@link com.qualcomm.robotcore.hardware.Gamepad#backWasPressed() buttonWasReleased} or
+     * {@link com.qualcomm.robotcore.hardware.Gamepad#backWasReleased() buttonWasReleased} being passed.
+     *
+     * @param value {@code true} enables debug actions or features; {@code false} suppresses them.
+     *
+     * @see #debug
+     */
     public void setDebug(boolean value) {
         debug = value;
         robotTelemetry.setDebug(value);
