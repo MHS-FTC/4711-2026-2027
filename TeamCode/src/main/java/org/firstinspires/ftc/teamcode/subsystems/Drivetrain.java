@@ -4,17 +4,16 @@ import androidx.annotation.NonNull;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.utils.telemetry.RobotTelemetry;
 import org.firstinspires.ftc.teamcode.utils.telemetry.TelemetryReporter;
 
 public class Drivetrain implements TelemetryReporter {
-    private DcMotorEx leftFrontDrive;
-    private DcMotorEx rightFrontDrive;
-    private DcMotorEx leftRearDrive;
-    private DcMotorEx rightRearDrive;
+    private DcMotorEx frontLeftDrive;
+    private DcMotorEx frontRightDrive;
+    private DcMotorEx rearLeftDrive;
+    private DcMotorEx rearRightDrive;
     private boolean slowMode = false;
     private double slowFactor = 0.5;
 
@@ -25,22 +24,22 @@ public class Drivetrain implements TelemetryReporter {
     public Drivetrain(@NonNull HardwareMap hardwareMap, @NonNull DcMotor.ZeroPowerBehavior zeroPowerBehavior) {
         basicMotorSetup(hardwareMap);
 
-        leftFrontDrive.setZeroPowerBehavior(zeroPowerBehavior);
-        leftRearDrive.setZeroPowerBehavior(zeroPowerBehavior);
-        rightFrontDrive.setZeroPowerBehavior(zeroPowerBehavior);
-        rightRearDrive.setZeroPowerBehavior(zeroPowerBehavior);
+        frontLeftDrive.setZeroPowerBehavior(zeroPowerBehavior);
+        rearLeftDrive.setZeroPowerBehavior(zeroPowerBehavior);
+        frontRightDrive.setZeroPowerBehavior(zeroPowerBehavior);
+        rearRightDrive.setZeroPowerBehavior(zeroPowerBehavior);
     }
 
     private void basicMotorSetup(@NonNull HardwareMap hardwareMap) {
-        leftFrontDrive = hardwareMap.get(DcMotorEx.class, "leftFront");
-        leftRearDrive = hardwareMap.get(DcMotorEx.class, "leftRear");
-        rightFrontDrive = hardwareMap.get(DcMotorEx.class, "rightFront");
-        rightRearDrive = hardwareMap.get(DcMotorEx.class, "rightRear");
+        frontLeftDrive = hardwareMap.get(DcMotorEx.class, "frontLeftDrive");
+        frontRightDrive = hardwareMap.get(DcMotorEx.class, "frontRightDrive");
+        rearLeftDrive = hardwareMap.get(DcMotorEx.class, "rearLeftDrive");
+        rearRightDrive = hardwareMap.get(DcMotorEx.class, "rearRightDrive");
 
-        leftFrontDrive.setDirection(DcMotorEx.Direction.FORWARD);
-        leftRearDrive.setDirection(DcMotorEx.Direction.FORWARD);
-        rightFrontDrive.setDirection(DcMotorEx.Direction.REVERSE);
-        rightRearDrive.setDirection(DcMotorEx.Direction.REVERSE);
+        frontLeftDrive.setDirection(DcMotorEx.Direction.FORWARD);
+        frontRightDrive.setDirection(DcMotorEx.Direction.REVERSE);
+        rearLeftDrive.setDirection(DcMotorEx.Direction.FORWARD);
+        rearRightDrive.setDirection(DcMotorEx.Direction.REVERSE);
     }
      public void drive(double axial, double lateral, double yaw) {
         double max;
@@ -63,10 +62,10 @@ public class Drivetrain implements TelemetryReporter {
             rightRearPower  /= max;
         }
 
-        leftFrontDrive.setPower(leftFrontPower);
-        leftRearDrive.setPower(leftRearPower);
-        rightFrontDrive.setPower(rightFrontPower);
-        rightRearDrive.setPower(rightRearPower);
+        frontLeftDrive.setPower(leftFrontPower);
+        rearLeftDrive.setPower(leftRearPower);
+        frontRightDrive.setPower(rightFrontPower);
+        rearRightDrive.setPower(rightRearPower);
      }
 
      public void setSlowMode(boolean value) { slowMode = value; }
@@ -83,9 +82,9 @@ public class Drivetrain implements TelemetryReporter {
         telemetry.addData("Drivetrain | SlowMode", slowMode);
 
         telemetry.addDebugData("Drivetrain | SlowFactor", slowFactor);
-        telemetry.addDebugData("Drivetrain | leftFrontDrive", "Power", leftFrontDrive.getPower());
-        telemetry.addDebugData("Drivetrain | leftRearDrive", "Power", leftRearDrive.getPower());
-        telemetry.addDebugData("Drivetrain | rightFrontDrive", "Power", rightFrontDrive.getPower());
-        telemetry.addDebugData("Drivetrain | rightRearDrive", "Power", rightRearDrive.getPower());
+        telemetry.addDebugData("Drivetrain | leftFrontDrive", "Power", frontLeftDrive.getPower());
+        telemetry.addDebugData("Drivetrain | leftRearDrive", "Power", rearLeftDrive.getPower());
+        telemetry.addDebugData("Drivetrain | rightFrontDrive", "Power", frontRightDrive.getPower());
+        telemetry.addDebugData("Drivetrain | rightRearDrive", "Power", rearRightDrive.getPower());
     }
 }
