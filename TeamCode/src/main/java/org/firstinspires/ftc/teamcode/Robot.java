@@ -159,5 +159,11 @@ public class Robot {
         robotTelemetry.setDebug(value);
     }
 
+    /**
+     * Getter method for the debug state of the robot.
+     *
+     * @return {@code true} if debug state is active; {@code false} otherwise.
+     * @see #debug
+     */
     public boolean getDebug() { return debug; }
 }
