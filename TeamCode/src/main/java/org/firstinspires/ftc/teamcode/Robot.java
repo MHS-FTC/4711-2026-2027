@@ -2,9 +2,11 @@ package org.firstinspires.ftc.teamcode;
 
 import androidx.annotation.NonNull;
 
+import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.utils.hardware.LynxHubManager;
 import org.firstinspires.ftc.teamcode.utils.status.RobotStatus;
 import org.firstinspires.ftc.teamcode.utils.status.Status;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
@@ -57,6 +59,11 @@ public class Robot {
     public Status status;
 
     /**
+     * {@link com.qualcomm.hardware.lynx.LynxModule LynxModule} manager for each hardware component.
+     */
+    public LynxHubManager lynxHubManager;
+
+    /**
      * Drivetrain subassembly that is initialized and handled automatically.
      */
     public Drivetrain drivetrain;
@@ -73,9 +80,76 @@ public class Robot {
      * @param hardwareMap   An instance of {@link HardwareMap} given by
      * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
      * @param telemetry     The underlying FTC {@link Telemetry} object from the OpMode.
+     * @see Robot(HardwareMap, Telemetry, RobotStatus)
+     * @see Robot(HardwareMap, Telemetry, LynxModule.BulkCachingMode)
+     * @see Robot(HardwareMap, Telemetry, boolean)
+     * @see Robot(HardwareMap, Telemetry, RobotStatus, LynxModule.BulkCachingMode, boolean)
      */
-    public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry) {
-        this(hardwareMap, telemetry, RobotStatus.INIT, false);
+    public Robot(
+            @NonNull HardwareMap hardwareMap,
+            @NonNull Telemetry telemetry
+    ) {
+        this(
+                hardwareMap,
+                telemetry,
+                RobotStatus.INIT,
+                LynxModule.BulkCachingMode.OFF,
+                false
+        );
+    }
+
+    /**
+     * Constructor with a default initial {@link RobotStatus} enum value of
+     * {@link RobotStatus#INIT INIT}.
+     *
+     * @param hardwareMap   An instance of {@link HardwareMap} given by
+     * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
+     * @param telemetry     The underlying FTC {@link Telemetry} object from the OpMode.
+     * @param initialStatus Desired status to be initially set.
+     * @see Robot(HardwareMap, Telemetry)
+     * @see Robot(HardwareMap, Telemetry, LynxModule.BulkCachingMode)
+     * @see Robot(HardwareMap, Telemetry, boolean)
+     * @see Robot(HardwareMap, Telemetry, RobotStatus, LynxModule.BulkCachingMode, boolean)
+     */
+    public Robot(
+            @NonNull HardwareMap hardwareMap,
+            @NonNull Telemetry telemetry,
+            @NonNull RobotStatus initialStatus
+    ) {
+        this(
+                hardwareMap,
+                telemetry,
+                initialStatus,
+                LynxModule.BulkCachingMode.OFF,
+                false
+        );
+    }
+
+    /**
+     * Constructor with a default initial {@link LynxModule.BulkCachingMode} enum value of
+     * {@link LynxModule.BulkCachingMode#OFF OFF}.
+     *
+     * @param hardwareMap       An instance of {@link HardwareMap} given by
+     * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
+     * @param telemetry         The underlying FTC {@link Telemetry} object from the OpMode.
+     * @param bulkCachingMode   Initial bulk caching mode.
+     * @see Robot(HardwareMap, Telemetry)
+     * @see Robot(HardwareMap, Telemetry, RobotStatus)
+     * @see Robot(HardwareMap, Telemetry, boolean)
+     * @see Robot(HardwareMap, Telemetry, RobotStatus, LynxModule.BulkCachingMode, boolean)
+     */
+    public Robot(
+            @NonNull HardwareMap hardwareMap,
+            @NonNull Telemetry telemetry,
+            @NonNull LynxModule.BulkCachingMode bulkCachingMode
+    ) {
+        this(
+                hardwareMap,
+                telemetry,
+                RobotStatus.INIT,
+                bulkCachingMode,
+                false
+        );
     }
 
     /**
@@ -84,36 +158,51 @@ public class Robot {
      * @param hardwareMap   An instance of {@link HardwareMap} given by
      * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
      * @param telemetry     The underlying FTC {@link Telemetry} object from the OpMode.
-     */
-    public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry, @NonNull RobotStatus initialStatus) {
-        this(hardwareMap, telemetry, initialStatus, false);
-    }
-
-    /**
-     * Constructor with a default initial {@link RobotStatus} value of {@link RobotStatus#INIT}.
-     *
-     * @param hardwareMap   An instance of {@link HardwareMap} given by
-     * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
-     * @param telemetry     The underlying FTC {@link Telemetry} object from the OpMode.
      * @param debug         Whether debug actions occur initially.
+     * @see Robot(HardwareMap, Telemetry)
+     * @see Robot(HardwareMap, Telemetry, RobotStatus)
+     * @see Robot(HardwareMap, Telemetry, LynxModule.BulkCachingMode)
+     * @see Robot(HardwareMap, Telemetry, RobotStatus, LynxModule.BulkCachingMode, boolean)
      */
-    public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry, boolean debug) {
-        this(hardwareMap, telemetry, RobotStatus.INIT, debug);
+    public Robot(
+            @NonNull HardwareMap hardwareMap,
+            @NonNull Telemetry telemetry,
+            boolean debug
+    ) {
+        this(
+                hardwareMap,
+                telemetry,
+                RobotStatus.INIT,
+                LynxModule.BulkCachingMode.OFF,
+                debug
+        );
     }
 
     /**
      * Full constructor without defaults.
      *
-     * @param hardwareMap   An instance of {@link HardwareMap} given by
+     * @param hardwareMap       An instance of {@link HardwareMap} given by
      * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
-     * @param telemetry     The underlying FTC {@link Telemetry} object from the OpMode.
-     * @param initialStatus Desired status to be initially set.
-     * @param debug         Whether debug actions occur initially.
+     * @param telemetry         The underlying FTC {@link Telemetry} object from the OpMode.
+     * @param initialStatus     Desired status to be initially set.
+     * @param bulkCachingMode   Initial bulk caching mode.
+     * @param debug             Whether debug actions occur initially.
+     * @see Robot(HardwareMap, Telemetry)
+     * @see Robot(HardwareMap, Telemetry, RobotStatus)
+     * @see Robot(HardwareMap, Telemetry, LynxModule.BulkCachingMode)
+     * @see Robot(HardwareMap, Telemetry, boolean)
      */
-    public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry, @NonNull RobotStatus initialStatus, boolean debug) {
+    public Robot(
+            @NonNull HardwareMap hardwareMap,
+            @NonNull Telemetry telemetry,
+            @NonNull RobotStatus initialStatus,
+            @NonNull LynxModule.BulkCachingMode bulkCachingMode,
+            boolean debug
+    ) {
         this.debug = debug;
         robotTelemetry  = new RobotTelemetry(telemetry, debug);
         status          = new Status(initialStatus);
+        lynxHubManager  = new LynxHubManager(hardwareMap, bulkCachingMode);
         drivetrain      = new Drivetrain(hardwareMap);
         intake          = new Intake(hardwareMap);
 
