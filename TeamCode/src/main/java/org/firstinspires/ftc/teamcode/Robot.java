@@ -306,6 +306,20 @@ public class Robot {
     }
 
     /**
+     * Inverts the robot's debug state value. Calls {@link RobotTelemetry#toggleDebug() toggleDebug()}
+     * from the {@link RobotTelemetry} instance, also updating its debug value. Accepts a boolean
+     * value derived from a buttonWasPressed or buttonWasReleased.
+     *
+     * @param buttonWasAction Makes sure that it does not go off every iteration.
+     * @see #debug
+     */
+    public void toggleDebug(boolean buttonWasAction) {
+        if (!buttonWasAction) { return; }
+        debug = !debug;
+        robotTelemetry.toggleDebug();
+    }
+
+    /**
      * Sets the debug state of the robot. Calls {@link RobotTelemetry#setDebug(boolean) toggleDebug(boolean)}
      * from the {@link RobotTelemetry} instance, also updating its debug value. Works best with the
      * boolean return value from {@link com.qualcomm.robotcore.hardware.Gamepad Gamepad} methods
