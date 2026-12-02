@@ -44,6 +44,8 @@ import java.util.List;
  * }</pre>
  */
 public class Robot {
+    //TODO: Add default private final defaults to use in constructors at the top of the class
+
     /**
      * Debug value of the robot, can be used to trigger certain actions or events and can be set
      * or toggled when desired.
@@ -63,7 +65,7 @@ public class Robot {
      * Quick access to all enabled subsystems that implement the {@link TelemetryReporter}
      * for reporting the telemetry of the subsystems.
      *
-     * @see #reportTelemetry() 
+     * @see #reportTelemetry()
      */
     private final List<TelemetryReporter> activeSubsystems = new ArrayList<>();
 
