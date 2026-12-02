@@ -12,6 +12,12 @@ import org.firstinspires.ftc.teamcode.utils.status.Status;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.utils.telemetry.RobotTelemetry;
+import org.firstinspires.ftc.teamcode.utils.telemetry.TelemetryReporter;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.List;
 
 /**
  * Represents the robot as a whole, containing subassemblies and other util objects. Accepts the
@@ -54,6 +60,14 @@ public class Robot {
     private final RobotTelemetry robotTelemetry;
 
     /**
+     * Quick access to all enabled subsystems that implement the {@link TelemetryReporter}
+     * for reporting the telemetry of the subsystems.
+     *
+     * @see #reportTelemetry() 
+     */
+    private final List<TelemetryReporter> activeSubsystems = new ArrayList<>();
+
+    /**
      * Status object to keep track of status and aid in debugging.
      */
     public Status status;
@@ -73,9 +87,14 @@ public class Robot {
      */
     public Intake intake;
 
+    public enum Subsystem {
+        DRIVETRAIN,
+        INTAKE
+    }
+
     /**
-     * Minimal constructor with a default initial {@link RobotStatus} value of {@link RobotStatus#INIT}
-     * and a default initial {@link #debug} value of {@code false}.
+     * Minimal constructor with an initial {@link RobotStatus} value of {@link RobotStatus#INIT}
+     * , an initial {@link #debug} value of {@code false} and all subsystems enabled by default.
      *
      * @param hardwareMap   An instance of {@link HardwareMap} given by
      * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
@@ -83,7 +102,8 @@ public class Robot {
      * @see Robot(HardwareMap, Telemetry, RobotStatus)
      * @see Robot(HardwareMap, Telemetry, LynxModule.BulkCachingMode)
      * @see Robot(HardwareMap, Telemetry, boolean)
-     * @see Robot(HardwareMap, Telemetry, RobotStatus, LynxModule.BulkCachingMode, boolean)
+     * @see Robot(HardwareMap, Telemetry, Subsystem...)
+     * @see Robot(HardwareMap, Telemetry, RobotStatus, LynxModule.BulkCachingMode, boolean, Subsystem...)
      */
     public Robot(
             @NonNull HardwareMap hardwareMap,
@@ -94,13 +114,13 @@ public class Robot {
                 telemetry,
                 RobotStatus.INIT,
                 LynxModule.BulkCachingMode.OFF,
-                false
+                false,
+                Subsystem.values()
         );
     }
 
     /**
-     * Constructor with a default initial {@link RobotStatus} enum value of
-     * {@link RobotStatus#INIT INIT}.
+     * Constructor with a custom initial {@link RobotStatus} value.
      *
      * @param hardwareMap   An instance of {@link HardwareMap} given by
      * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
@@ -109,7 +129,8 @@ public class Robot {
      * @see Robot(HardwareMap, Telemetry)
      * @see Robot(HardwareMap, Telemetry, LynxModule.BulkCachingMode)
      * @see Robot(HardwareMap, Telemetry, boolean)
-     * @see Robot(HardwareMap, Telemetry, RobotStatus, LynxModule.BulkCachingMode, boolean)
+     * @see Robot(HardwareMap, Telemetry, Subsystem...)
+     * @see Robot(HardwareMap, Telemetry, RobotStatus, LynxModule.BulkCachingMode, boolean, Subsystem...)
      */
     public Robot(
             @NonNull HardwareMap hardwareMap,
@@ -121,13 +142,13 @@ public class Robot {
                 telemetry,
                 initialStatus,
                 LynxModule.BulkCachingMode.OFF,
-                false
+                false,
+                Subsystem.values()
         );
     }
 
     /**
-     * Constructor with a default initial {@link LynxModule.BulkCachingMode} enum value of
-     * {@link LynxModule.BulkCachingMode#OFF OFF}.
+     * Constructor with a custom initial {@link LynxModule.BulkCachingMode} value.
      *
      * @param hardwareMap       An instance of {@link HardwareMap} given by
      * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
@@ -136,7 +157,8 @@ public class Robot {
      * @see Robot(HardwareMap, Telemetry)
      * @see Robot(HardwareMap, Telemetry, RobotStatus)
      * @see Robot(HardwareMap, Telemetry, boolean)
-     * @see Robot(HardwareMap, Telemetry, RobotStatus, LynxModule.BulkCachingMode, boolean)
+     * @see Robot(HardwareMap, Telemetry, Subsystem...)
+     * @see Robot(HardwareMap, Telemetry, RobotStatus, LynxModule.BulkCachingMode, boolean, Subsystem...)
      */
     public Robot(
             @NonNull HardwareMap hardwareMap,
@@ -148,12 +170,13 @@ public class Robot {
                 telemetry,
                 RobotStatus.INIT,
                 bulkCachingMode,
-                false
+                false,
+                Subsystem.values()
         );
     }
 
     /**
-     * Constructor with a default initial {@link #debug} value of {@code false}.
+     * Constructor with a custom initial {@link #debug} value.
      *
      * @param hardwareMap   An instance of {@link HardwareMap} given by
      * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
@@ -162,7 +185,8 @@ public class Robot {
      * @see Robot(HardwareMap, Telemetry)
      * @see Robot(HardwareMap, Telemetry, RobotStatus)
      * @see Robot(HardwareMap, Telemetry, LynxModule.BulkCachingMode)
-     * @see Robot(HardwareMap, Telemetry, RobotStatus, LynxModule.BulkCachingMode, boolean)
+     * @see Robot(HardwareMap, Telemetry, Subsystem...)
+     * @see Robot(HardwareMap, Telemetry, RobotStatus, LynxModule.BulkCachingMode, boolean, Subsystem...)
      */
     public Robot(
             @NonNull HardwareMap hardwareMap,
@@ -174,7 +198,35 @@ public class Robot {
                 telemetry,
                 RobotStatus.INIT,
                 LynxModule.BulkCachingMode.OFF,
-                debug
+                debug,
+                Subsystem.values()
+        );
+    }
+
+    /**
+     * Constructor that initializes only the specified subsystems.
+     *
+     * @param hardwareMap       An instance of {@link HardwareMap} given by
+     * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
+     * @param telemetry         The underlying FTC {@link Telemetry} object from the OpMode.
+     * @param enabledSubsystems Enables the subsystems specified.
+     * @see Robot(HardwareMap, Telemetry)
+     * @see Robot(HardwareMap, Telemetry, RobotStatus)
+     * @see Robot(HardwareMap, Telemetry, LynxModule.BulkCachingMode)
+     * @see Robot(HardwareMap, Telemetry, RobotStatus, LynxModule.BulkCachingMode, boolean, Subsystem...)
+     */
+    public Robot(
+            @NonNull HardwareMap hardwareMap,
+            @NonNull Telemetry telemetry,
+            Subsystem... enabledSubsystems
+    ) {
+        this(
+                hardwareMap,
+                telemetry,
+                RobotStatus.INIT,
+                LynxModule.BulkCachingMode.OFF,
+                false,
+                enabledSubsystems
         );
     }
 
@@ -187,24 +239,41 @@ public class Robot {
      * @param initialStatus     Desired status to be initially set.
      * @param bulkCachingMode   Initial bulk caching mode.
      * @param debug             Whether debug actions occur initially.
+     * @param enabledSubsystems Enables the subsystems specified.
      * @see Robot(HardwareMap, Telemetry)
      * @see Robot(HardwareMap, Telemetry, RobotStatus)
      * @see Robot(HardwareMap, Telemetry, LynxModule.BulkCachingMode)
      * @see Robot(HardwareMap, Telemetry, boolean)
+     * @see Robot(HardwareMap, Telemetry, Subsystem...)
      */
     public Robot(
             @NonNull HardwareMap hardwareMap,
             @NonNull Telemetry telemetry,
             @NonNull RobotStatus initialStatus,
             @NonNull LynxModule.BulkCachingMode bulkCachingMode,
-            boolean debug
+            boolean debug,
+            Subsystem... enabledSubsystems
     ) {
         this.debug = debug;
         robotTelemetry  = new RobotTelemetry(telemetry, debug);
         status          = new Status(initialStatus);
         lynxHubManager  = new LynxHubManager(hardwareMap, bulkCachingMode);
-        drivetrain      = new Drivetrain(hardwareMap);
-        intake          = new Intake(hardwareMap);
+
+        EnumSet<Subsystem> active = EnumSet.noneOf(Subsystem.class);
+        if (enabledSubsystems != null) {
+            Collections.addAll(active, enabledSubsystems);
+        }
+
+        if (active.contains(Subsystem.DRIVETRAIN)) {
+            drivetrain = new Drivetrain(hardwareMap);
+            activeSubsystems.add(drivetrain);
+        }
+
+        if (active.contains(Subsystem.INTAKE)) {
+            intake = new Intake(hardwareMap);
+            activeSubsystems.add(intake);
+        }
+
 
     }
 
@@ -217,8 +286,10 @@ public class Robot {
         if (!robotTelemetry.shouldUpdate()) { return; }
 
         status.reportTelemetry(robotTelemetry);
-        drivetrain.reportTelemetry(robotTelemetry);
-        intake.reportTelemetry(robotTelemetry);
+
+        for (TelemetryReporter subsystem : activeSubsystems) {
+            subsystem.reportTelemetry(robotTelemetry);
+        }
     }
 
     /**
