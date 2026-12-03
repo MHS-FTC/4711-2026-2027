@@ -16,11 +16,13 @@ public class MainTeleOp extends OpMode {
     public void init() {
         robot = new Robot(hardwareMap, telemetry);
         controls = new Controls(gamepad1, gamepad2);
+
+        robot.status.set(RobotStatus.INITIALIZED);
     }
 
     @Override
     public void start() {
-        robot.status.set(RobotStatus.INITIALIZED);
+        robot.status.set(RobotStatus.RUNNING);
     }
 
     @Override

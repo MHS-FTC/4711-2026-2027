@@ -16,11 +16,13 @@ public class DrivetrainTeleOp extends OpMode {
     public void init() {
         robot = new Robot(hardwareMap, telemetry, Robot.Subsystem.DRIVETRAIN);
         controls = new Controls(gamepad1);
+
+        robot.status.set(RobotStatus.INITIALIZED);
     }
 
     @Override
     public void start() {
-        robot.status.set(RobotStatus.INITIALIZED);
+        robot.status.set(RobotStatus.RUNNING);
     }
 
     @Override
