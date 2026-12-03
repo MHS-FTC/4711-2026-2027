@@ -147,14 +147,14 @@ public class Drivetrain implements TelemetryReporter {
         max = Math.max(max, Math.abs(rearRightPower));
 
         if (max > 1.0) {
-            max /= (slowMode) ? slowFactor : 1;
-
             frontLeftPower  /= max;
             rearLeftPower   /= max;
             frontRightPower /= max;
             rearRightPower  /= max;
 
-        } else if (slowMode) {
+        }
+
+        if (slowMode) {
             frontLeftPower  *= slowFactor;
             rearLeftPower   *= slowFactor;
             frontRightPower *= slowFactor;
