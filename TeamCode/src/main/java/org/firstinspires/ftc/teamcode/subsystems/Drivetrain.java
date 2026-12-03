@@ -137,34 +137,34 @@ public class Drivetrain implements TelemetryReporter {
      public void drive(double axial, double lateral, double yaw) {
         double max;
 
-        double leftFrontPower   = axial + lateral + yaw;
-        double leftRearPower    = axial - lateral + yaw;
-        double rightFrontPower  = axial - lateral - yaw;
-        double rightRearPower   = axial + lateral - yaw;
+        double frontLeftPower   = axial + lateral + yaw;
+        double rearLeftPower    = axial - lateral + yaw;
+        double frontRightPower  = axial - lateral - yaw;
+        double rearRightPower   = axial + lateral - yaw;
 
-        max = Math.max(Math.abs(leftFrontPower), Math.abs(leftRearPower));
-        max = Math.max(max, Math.abs(rightFrontPower));
-        max = Math.max(max, Math.abs(rightRearPower));
+        max = Math.max(Math.abs(frontLeftPower), Math.abs(rearLeftPower));
+        max = Math.max(max, Math.abs(frontRightPower));
+        max = Math.max(max, Math.abs(rearRightPower));
 
         if (max > 1.0) {
             max /= (slowMode) ? slowFactor : 1;
 
-            leftFrontPower  /= max;
-            leftRearPower   /= max;
-            rightFrontPower /= max;
-            rightRearPower  /= max;
+            frontLeftPower  /= max;
+            rearLeftPower   /= max;
+            frontRightPower /= max;
+            rearRightPower  /= max;
 
         } else if (slowMode) {
-            leftFrontPower  /= slowFactor;
-            leftRearPower   /= slowFactor;
-            rightFrontPower /= slowFactor;
-            rightRearPower  /= slowFactor;
+            frontLeftPower  /= slowFactor;
+            rearLeftPower   /= slowFactor;
+            frontRightPower /= slowFactor;
+            rearRightPower  /= slowFactor;
         }
 
-        frontLeftDrive.setPower(leftFrontPower);
-        rearLeftDrive.setPower(leftRearPower);
-        frontRightDrive.setPower(rightFrontPower);
-        rearRightDrive.setPower(rightRearPower);
+        frontLeftDrive.setPower(frontLeftPower);
+        rearLeftDrive.setPower(rearLeftPower);
+        frontRightDrive.setPower(frontRightPower);
+        rearRightDrive.setPower(rearRightPower);
      }
 
     /**
