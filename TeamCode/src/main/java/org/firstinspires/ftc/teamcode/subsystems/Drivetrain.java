@@ -155,10 +155,10 @@ public class Drivetrain implements TelemetryReporter {
             rearRightPower  /= max;
 
         } else if (slowMode) {
-            frontLeftPower  /= slowFactor;
-            rearLeftPower   /= slowFactor;
-            frontRightPower /= slowFactor;
-            rearRightPower  /= slowFactor;
+            frontLeftPower  *= slowFactor;
+            rearLeftPower   *= slowFactor;
+            frontRightPower *= slowFactor;
+            rearRightPower  *= slowFactor;
         }
 
         frontLeftDrive.setPower(frontLeftPower);
