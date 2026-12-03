@@ -201,9 +201,13 @@ public class Drivetrain implements TelemetryReporter {
      */
     @Override
     public void reportTelemetry(RobotTelemetry telemetry) {
-        telemetry.addData("Drivetrain | SlowMode", slowMode);
+        telemetry.addData("Drivetrain | Slow", "Mode", slowMode);
 
-        telemetry.addDebugData("Drivetrain | SlowFactor", slowFactor);
+        telemetry.addDebugData("Drivetrain | Slow", "Factor", slowFactor);
+        telemetry.addDebugData("Drivetrain | leftFrontDrive", "Direction", frontLeftDrive.getDirection());
+        telemetry.addDebugData("Drivetrain | leftRearDrive", "Direction", rearLeftDrive.getDirection());
+        telemetry.addDebugData("Drivetrain | rightFrontDrive", "Direction", frontRightDrive.getDirection());
+        telemetry.addDebugData("Drivetrain | rightRearDrive", "Direction", rearRightDrive.getDirection());
         telemetry.addDebugData("Drivetrain | leftFrontDrive", "Power", frontLeftDrive.getPower());
         telemetry.addDebugData("Drivetrain | leftRearDrive", "Power", rearLeftDrive.getPower());
         telemetry.addDebugData("Drivetrain | rightFrontDrive", "Power", frontRightDrive.getPower());
