@@ -85,6 +85,7 @@ public class Drivetrain implements TelemetryReporter {
      *
      * @param hardwareMap   An instance of {@link HardwareMap} given by
      * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
+     * @see Drivetrain(HardwareMap, DcMotor.ZeroPowerBehavior)
      */
     public Drivetrain(@NonNull HardwareMap hardwareMap) {
         this(hardwareMap, DcMotor.ZeroPowerBehavior.FLOAT);
@@ -96,6 +97,7 @@ public class Drivetrain implements TelemetryReporter {
      * @param hardwareMap   An instance of {@link HardwareMap} given by
      * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
      * @param zeroPowerBehavior Enum value from {@link DcMotor.ZeroPowerBehavior}.
+     * @see Drivetrain(HardwareMap)
      */
     public Drivetrain(@NonNull HardwareMap hardwareMap, @NonNull DcMotor.ZeroPowerBehavior zeroPowerBehavior) {
         basicMotorSetup(hardwareMap);
@@ -171,25 +173,34 @@ public class Drivetrain implements TelemetryReporter {
      * Setter for {@link #slowMode}. Useful for accepting gamepad button state.
      *
      * @param value Represents if {@link #slowMode} is active.
+     * @see #slowMode
      */
      public void setSlowMode(boolean value) { slowMode = value; }
 
     /**
      * Toggle for {@link #slowMode}. Useful for conditional statements in outside code.
+     *
+     * @see #toggleSlowMode(boolean)
+     * @see #slowMode
      */
     public void toggleSlowMode() { slowMode = !slowMode; }
 
     /**
      * Toggle for {@link #slowMode}. Useful for accepting gamepad button presses or releases.
      * @param wasButtonAction  Gamepad value of buttonWasPressed or buttonWasReleased.
+     * @see #toggleSlowMode()
+     * @see #slowMode
      */
      public void toggleSlowMode(boolean wasButtonAction) {
         if (wasButtonAction) { toggleSlowMode(); }
      }
 
     /**
+     * Setter method for the {@link #slowFactor}. Useful for creating dynamic slow mode options
+     * for the drivetrain.
      *
      * @param value Double between 0 and 1 representing the new {@link #slowFactor}.
+     * @see #slowFactor
      */
      public void setSlowFactor(double value) { slowFactor = value;}
 
