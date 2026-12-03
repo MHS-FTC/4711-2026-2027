@@ -6,6 +6,7 @@ import org.firstinspires.ftc.teamcode.utils.controls.Input;
 
 public class Constants {
     public static class ControlProfile {
+        public Input.ButtonBind debugToggle;
         public Input.AxisBind driveAxial;
         public Input.AxisBind driveLateral;
         public Input.AxisBind driveYaw;
@@ -15,6 +16,8 @@ public class Constants {
         @NonNull
         public static ControlProfile SOLO_DRIVER() {
             ControlProfile p = new ControlProfile();
+
+            p.debugToggle = new Input.ButtonBind(Input.Controller.DRIVER_1, Input.Button.Y);
 
             p.driveAxial = new Input.AxisBind(Input.Controller.DRIVER_1, Input.Axis.LEFT_Y, true);
             p.driveLateral = new Input.AxisBind(Input.Controller.DRIVER_1, Input.Axis.LEFT_X);

@@ -36,6 +36,7 @@ public class Controls {
     public double getDriveLateral() { return getAxis(profile.driveLateral); }
     public double getDriveYaw()     { return getAxis(profile.driveYaw); }
 
+    public boolean debugToggle()            { return wasJustPressed(profile.debugToggle); }
     public boolean isSlowModeActive()       { return isPressed(profile.slowMode); }
     public boolean wasIntakeTogglePressed() { return wasJustPressed(profile.intakeToggle); }
 

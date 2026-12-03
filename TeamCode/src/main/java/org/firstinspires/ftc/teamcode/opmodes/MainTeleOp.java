@@ -26,6 +26,7 @@ public class MainTeleOp extends OpMode {
     @Override
     public void loop() {
         robot.lynxHubManager.clearBulkCache();
+        robot.toggleDebug(controls.debugToggle());
 
         robot.drivetrain.setSlowMode(controls.isSlowModeActive());
 
