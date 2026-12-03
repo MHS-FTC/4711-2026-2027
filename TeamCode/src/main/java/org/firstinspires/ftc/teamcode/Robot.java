@@ -44,7 +44,10 @@ import java.util.List;
  * }</pre>
  */
 public class Robot {
-    //TODO: Add default private final defaults to use in constructors at the top of the class
+    private static final RobotStatus DEFAULT_STATUS = RobotStatus.INIT;
+    private static final LynxModule.BulkCachingMode DEFAULT_BULK_CACHING_MODE = LynxModule.BulkCachingMode.OFF;
+    private static final boolean DEFAULT_DEBUG = false;
+    private static final Subsystem[] DEFAULT_SUBSYSTEMS = Subsystem.values();
 
     /**
      * Debug value of the robot, can be used to trigger certain actions or events and can be set
@@ -60,7 +63,6 @@ public class Robot {
      * @see #reportTelemetry()
      */
     private final RobotTelemetry robotTelemetry;
-
     /**
      * Quick access to all enabled subsystems that implement the {@link TelemetryReporter}
      * for reporting the telemetry of the subsystems.
@@ -68,22 +70,18 @@ public class Robot {
      * @see #reportTelemetry()
      */
     private final List<TelemetryReporter> activeSubsystems = new ArrayList<>();
-
     /**
      * Status object to keep track of status and aid in debugging.
      */
     public Status status;
-
     /**
      * {@link com.qualcomm.hardware.lynx.LynxModule LynxModule} manager for each hardware component.
      */
     public LynxHubManager lynxHubManager;
-
     /**
      * Drivetrain subassembly that is initialized and handled automatically.
      */
     public Drivetrain drivetrain;
-
     /**
      * Intake subassembly that is initialized and handled automatically.
      */
@@ -107,18 +105,8 @@ public class Robot {
      * @see Robot(HardwareMap, Telemetry, Subsystem...)
      * @see Robot(HardwareMap, Telemetry, RobotStatus, LynxModule.BulkCachingMode, boolean, Subsystem...)
      */
-    public Robot(
-            @NonNull HardwareMap hardwareMap,
-            @NonNull Telemetry telemetry
-    ) {
-        this(
-                hardwareMap,
-                telemetry,
-                RobotStatus.INIT,
-                LynxModule.BulkCachingMode.OFF,
-                false,
-                Subsystem.values()
-        );
+    public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry) {
+        this(hardwareMap, telemetry, DEFAULT_STATUS, DEFAULT_BULK_CACHING_MODE, DEFAULT_DEBUG, DEFAULT_SUBSYSTEMS);
     }
 
     /**
@@ -134,19 +122,8 @@ public class Robot {
      * @see Robot(HardwareMap, Telemetry, Subsystem...)
      * @see Robot(HardwareMap, Telemetry, RobotStatus, LynxModule.BulkCachingMode, boolean, Subsystem...)
      */
-    public Robot(
-            @NonNull HardwareMap hardwareMap,
-            @NonNull Telemetry telemetry,
-            @NonNull RobotStatus initialStatus
-    ) {
-        this(
-                hardwareMap,
-                telemetry,
-                initialStatus,
-                LynxModule.BulkCachingMode.OFF,
-                false,
-                Subsystem.values()
-        );
+    public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry, @NonNull RobotStatus initialStatus) {
+        this(hardwareMap, telemetry, initialStatus, DEFAULT_BULK_CACHING_MODE, DEFAULT_DEBUG, DEFAULT_SUBSYSTEMS);
     }
 
     /**
@@ -162,19 +139,8 @@ public class Robot {
      * @see Robot(HardwareMap, Telemetry, Subsystem...)
      * @see Robot(HardwareMap, Telemetry, RobotStatus, LynxModule.BulkCachingMode, boolean, Subsystem...)
      */
-    public Robot(
-            @NonNull HardwareMap hardwareMap,
-            @NonNull Telemetry telemetry,
-            @NonNull LynxModule.BulkCachingMode bulkCachingMode
-    ) {
-        this(
-                hardwareMap,
-                telemetry,
-                RobotStatus.INIT,
-                bulkCachingMode,
-                false,
-                Subsystem.values()
-        );
+    public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry, @NonNull LynxModule.BulkCachingMode bulkCachingMode) {
+        this(hardwareMap, telemetry, DEFAULT_STATUS, bulkCachingMode, DEFAULT_DEBUG, DEFAULT_SUBSYSTEMS);
     }
 
     /**
@@ -190,19 +156,8 @@ public class Robot {
      * @see Robot(HardwareMap, Telemetry, Subsystem...)
      * @see Robot(HardwareMap, Telemetry, RobotStatus, LynxModule.BulkCachingMode, boolean, Subsystem...)
      */
-    public Robot(
-            @NonNull HardwareMap hardwareMap,
-            @NonNull Telemetry telemetry,
-            boolean debug
-    ) {
-        this(
-                hardwareMap,
-                telemetry,
-                RobotStatus.INIT,
-                LynxModule.BulkCachingMode.OFF,
-                debug,
-                Subsystem.values()
-        );
+    public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry, boolean debug) {
+        this(hardwareMap, telemetry, DEFAULT_STATUS, DEFAULT_BULK_CACHING_MODE, debug, DEFAULT_SUBSYSTEMS);
     }
 
     /**
@@ -217,19 +172,8 @@ public class Robot {
      * @see Robot(HardwareMap, Telemetry, LynxModule.BulkCachingMode)
      * @see Robot(HardwareMap, Telemetry, RobotStatus, LynxModule.BulkCachingMode, boolean, Subsystem...)
      */
-    public Robot(
-            @NonNull HardwareMap hardwareMap,
-            @NonNull Telemetry telemetry,
-            Subsystem... enabledSubsystems
-    ) {
-        this(
-                hardwareMap,
-                telemetry,
-                RobotStatus.INIT,
-                LynxModule.BulkCachingMode.OFF,
-                false,
-                enabledSubsystems
-        );
+    public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry, Subsystem... enabledSubsystems) {
+        this(hardwareMap, telemetry, DEFAULT_STATUS, DEFAULT_BULK_CACHING_MODE, DEFAULT_DEBUG, enabledSubsystems);
     }
 
     /**
