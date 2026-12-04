@@ -128,10 +128,7 @@ public class Drivetrain implements TelemetryReporter {
         rearLeftDrive.setDirection(DcMotorEx.Direction.FORWARD);
         rearRightDrive.setDirection(DcMotorEx.Direction.REVERSE);
 
-        frontLeftDrive.setMode(DEFAULT_RUN_MODE);
-        frontRightDrive.setMode(DEFAULT_RUN_MODE);
-        rearLeftDrive.setMode(DEFAULT_RUN_MODE);
-        rearRightDrive.setMode(DEFAULT_RUN_MODE);
+        resetEncoders();
     }
 
     /**
@@ -203,6 +200,12 @@ public class Drivetrain implements TelemetryReporter {
         if (wasButtonAction) { toggleSlowMode(); }
      }
 
+    public void resetEncoders() {
+        frontLeftDrive.setMode(DEFAULT_RUN_MODE);
+        frontRightDrive.setMode(DEFAULT_RUN_MODE);
+        rearLeftDrive.setMode(DEFAULT_RUN_MODE);
+        rearRightDrive.setMode(DEFAULT_RUN_MODE);
+    }
     /**
      * Setter method for the {@link #slowFactor}. Useful for creating dynamic slow mode options
      * for the drivetrain.
