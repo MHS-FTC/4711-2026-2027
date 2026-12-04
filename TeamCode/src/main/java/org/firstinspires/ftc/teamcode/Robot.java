@@ -34,11 +34,11 @@ import java.util.List;
  *
  * @Override
  * public void loop() {
- *     robot.subassembly.action();
+ *     robot.subsystem.action();
  *     robot.action();
  *
  *     if (robot.variable) {
- *         robot.otherSubassembly.action();
+ *         robot.otherSubsystem.action();
  *     }
  * }
  * }</pre>
@@ -79,11 +79,11 @@ public class Robot {
      */
     public LynxHubManager lynxHubManager;
     /**
-     * Drivetrain subassembly that is initialized and handled automatically.
+     * Drivetrain subsystem that is initialized and handled automatically.
      */
     public Drivetrain drivetrain;
     /**
-     * Intake subassembly that is initialized and handled automatically.
+     * Intake subsystem that is initialized and handled automatically.
      */
     public Intake intake;
 

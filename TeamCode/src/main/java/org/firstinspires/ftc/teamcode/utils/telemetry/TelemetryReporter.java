@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.utils.telemetry;
 /**
  * Standardizes telemetry reporting method across subassemblies.
  * <pre>{@code
- * public class Subassembly implements TelemetryReporter {
+ * public class Subsystem implements TelemetryReporter {
  *     @Override
  *     public void reportTelemetry(RobotTelemetry telemetry) {
  *         // Add telemetry calls here
@@ -14,7 +14,7 @@ package org.firstinspires.ftc.teamcode.utils.telemetry;
 public interface TelemetryReporter {
 
     /**
-     * Reports subassembly-specific telemetry data using the {@link RobotTelemetry} wrapper.
+     * Reports subsystem-specific telemetry data using the {@link RobotTelemetry} wrapper.
      *
      * <p>Example usage:
      * <pre>{@code
@@ -26,7 +26,7 @@ public interface TelemetryReporter {
      * }
      * }</pre>
      *
-     * @param telemetry The {@link RobotTelemetry} instance used to log subassembly data.
+     * @param telemetry The {@link RobotTelemetry} instance used to log subsystem data.
      */
     void reportTelemetry(RobotTelemetry telemetry);
 }

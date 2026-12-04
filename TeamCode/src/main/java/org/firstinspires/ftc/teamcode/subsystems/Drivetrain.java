@@ -10,7 +10,7 @@ import org.firstinspires.ftc.teamcode.utils.telemetry.RobotTelemetry;
 import org.firstinspires.ftc.teamcode.utils.telemetry.TelemetryReporter;
 
 /**
- * Subassembly that controls the driving system of the robot, making use of {@link DcMotorEx}.
+ * Subsystem that controls the driving system of the robot, making use of {@link DcMotorEx}.
  * Assumes a standard mecanum wheel layout, forming an "x" overhead and an "O" from beneath.
  * Contains and makes use of a {@link #slowMode} that slows down the robot speed by a {@link #slowFactor}.
  *
@@ -237,7 +237,7 @@ public class Drivetrain implements TelemetryReporter {
      * Standardized {@link TelemetryReporter#reportTelemetry(RobotTelemetry) reportTelemetry} method
      * with class specific data.
      *
-     * @param telemetry The {@link RobotTelemetry} instance used to log subassembly data.
+     * @param telemetry The {@link RobotTelemetry} instance used to log subsystem data.
      */
     @Override
     public void reportTelemetry(RobotTelemetry telemetry) {

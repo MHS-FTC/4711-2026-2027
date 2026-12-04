@@ -8,7 +8,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 /**
  * A wrapper for the FTC {@link Telemetry} interface that adds rate-limiting,
- * subassembly prefixing, and toggleable debug logging.
+ * subsystem prefixing, and toggleable debug logging.
  *
  * <p>To enforce the update interval, check {@link #shouldUpdate()} before adding
  * data, and call {@link #update()} at the end of the loop:
@@ -27,8 +27,8 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
  *     if (!robotTelemetry.shouldUpdate()) { return; }
  *
  *     // log telemetry data
- *     oneSubassembly.reportTelemetry(robotTelemetry);
- *     anotherSubassembly.reportTelemetry(robotTelemetry);
+ *     oneSubsystem.reportTelemetry(robotTelemetry);
+ *     anotherSubsystem.reportTelemetry(robotTelemetry);
  *
  *     // global telemetry update
  *     robotTelemetry.update();
@@ -204,9 +204,9 @@ public class RobotTelemetry {
     }
 
     /**
-     * Adds a key-value item prefixed with a subassembly name (e.g., {@code "Subassembly | Caption"}).
+     * Adds a key-value item prefixed with a subsystem name (e.g., {@code "Subsystem | Caption"}).
      *
-     * @param subassembly   The robot subsystem name.
+     * @param subsystem   The robot subsystem name.
      * @param caption       The caption to use.
      * @param value         The value to display.
      * @return a {@link RobotTelemetry} that can be used to update the value or append
@@ -215,8 +215,8 @@ public class RobotTelemetry {
      * @see #addData(String, String, Object...)
      * @see #addData(String, String, String, Object...)
      */
-    public RobotTelemetry addData(String subassembly, String caption, Object value) {
-        telemetry.addData(subassembly + " | " + caption, value);
+    public RobotTelemetry addData(String subsystem, String caption, Object value) {
+        telemetry.addData(subsystem + " | " + caption, value);
         return this;
     }
 
@@ -238,9 +238,9 @@ public class RobotTelemetry {
     }
 
     /**
-     * Adds a formatted string item prefixed with a subassembly name.
+     * Adds a formatted string item prefixed with a subsystem name.
      *
-     * @param subassembly   The robot subsystem name.
+     * @param subsystem   The robot subsystem name.
      * @param caption       The caption to use.
      * @param format        The string by which the arguments are to be formatted.
      * @param args          The arguments to format.
@@ -250,8 +250,8 @@ public class RobotTelemetry {
      * @see #addData(String, String, Object)
      * @see #addData(String, String, Object...)
      */
-    public RobotTelemetry addData(String subassembly, String caption, String format, Object... args) {
-        telemetry.addData(subassembly + " | " + caption, format, args);
+    public RobotTelemetry addData(String subsystem, String caption, String format, Object... args) {
+        telemetry.addData(subsystem + " | " + caption, format, args);
         return this;
     }
 
@@ -273,11 +273,11 @@ public class RobotTelemetry {
     }
 
     /**
-     * Adds a key-value item prefixed with a subassembly name if {@link #debug} is {@code true}.
-     * Adds a prefix showing it is a debug value in addition to the standard subassembly prefix:
-     * {@code "[DEBUG] Subassembly | Caption"}.
+     * Adds a key-value item prefixed with a subsystem name if {@link #debug} is {@code true}.
+     * Adds a prefix showing it is a debug value in addition to the standard subsystem prefix:
+     * {@code "[DEBUG] Subsystem | Caption"}.
      *
-     * @param subassembly   The robot subsystem name.
+     * @param subsystem   The robot subsystem name.
      * @param caption       The caption to use.
      * @param value         The value to display.
      * @return a {@link RobotTelemetry} that can be used to update the value or append
@@ -286,8 +286,8 @@ public class RobotTelemetry {
      * @see #addDebugData(String, String, Object...)
      * @see #addDebugData(String, String, String, Object...)
      */
-    public RobotTelemetry addDebugData(String subassembly, String caption, Object value) {
-        if (debug) telemetry.addData("[DEBUG] " + subassembly + " | " + caption, value);
+    public RobotTelemetry addDebugData(String subsystem, String caption, Object value) {
+        if (debug) telemetry.addData("[DEBUG] " + subsystem + " | " + caption, value);
         return this;
     }
 
@@ -310,11 +310,11 @@ public class RobotTelemetry {
     }
 
     /**
-     * Adds a formatted string item prefixed with a subassembly name if {@link #debug} is {@code true}.
-     * Adds a prefix showing it is a debug value in addition to the standard subassembly prefix:
-     * {@code "[DEBUG] Subassembly | Caption"}.
+     * Adds a formatted string item prefixed with a subsystem name if {@link #debug} is {@code true}.
+     * Adds a prefix showing it is a debug value in addition to the standard subsystem prefix:
+     * {@code "[DEBUG] Subsystem | Caption"}.
      *
-     * @param subassembly   The robot subsystem name.
+     * @param subsystem   The robot subsystem name.
      * @param caption       The caption to use.
      * @param format        The string by which the arguments are to be formatted.
      * @param args          The arguments to format.
@@ -324,8 +324,8 @@ public class RobotTelemetry {
      * @see #addDebugData(String, String, Object)
      * @see #addDebugData(String, String, Object...)
      */
-    public RobotTelemetry addDebugData(String subassembly, String caption, String format, Object... args) {
-        if (debug) telemetry.addData("[DEBUG] " + subassembly + " | " + caption, format, args);
+    public RobotTelemetry addDebugData(String subsystem, String caption, String format, Object... args) {
+        if (debug) telemetry.addData("[DEBUG] " + subsystem + " | " + caption, format, args);
         return this;
     }
 

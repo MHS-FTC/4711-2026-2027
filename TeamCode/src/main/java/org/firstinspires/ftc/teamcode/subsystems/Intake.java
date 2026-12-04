@@ -10,7 +10,7 @@ import org.firstinspires.ftc.teamcode.utils.telemetry.RobotTelemetry;
 import org.firstinspires.ftc.teamcode.utils.telemetry.TelemetryReporter;
 
 /**
- * Subassembly that controls the robot intake.
+ * Subsystem that controls the robot intake.
  * Design being worked on—currently non-functional.
  */
 public class Intake implements TelemetryReporter {
@@ -65,7 +65,7 @@ public class Intake implements TelemetryReporter {
      * Standardized {@link TelemetryReporter#reportTelemetry(RobotTelemetry) reportTelemetry} method
      * with class specific data.
      *
-     * @param telemetry The {@link RobotTelemetry} instance used to log subassembly data.
+     * @param telemetry The {@link RobotTelemetry} instance used to log subsystem data.
      */
     @Override
     public void reportTelemetry(RobotTelemetry telemetry) {

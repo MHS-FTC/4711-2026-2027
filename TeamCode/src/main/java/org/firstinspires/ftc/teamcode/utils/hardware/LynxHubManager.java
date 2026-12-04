@@ -99,7 +99,7 @@ public class LynxHubManager implements TelemetryReporter {
      * Standardized {@link TelemetryReporter#reportTelemetry(RobotTelemetry) reportTelemetry} method
      * with class specific data.
      *
-     * @param telemetry The {@link RobotTelemetry} instance used to log subassembly data.
+     * @param telemetry The {@link RobotTelemetry} instance used to log subsystem data.
      */
     @Override
     public void reportTelemetry(RobotTelemetry telemetry) {
