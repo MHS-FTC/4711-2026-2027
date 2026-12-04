@@ -141,6 +141,31 @@ public class Drivetrain implements TelemetryReporter {
     }
 
     /**
+     * Drives the drivetrain with a constant heading that matches the heading of the driver.
+     * Makes use of the already existing {@link #drive} method that takes in axial, lateral,
+     * and yaw values that control the movement of the robot with a heading that always matches
+     * the true forward movement of the robot. This method tweaks the input being given to
+     * {@link drive} to maintain a constant heading in reference to the field.
+     *
+     * @param axial                 Controls forward and backward drive.
+     * @param lateral               Controls left and right drive.
+     * @param yaw                   Controls rotational drive.
+     * @param headingRadians        The heading angle in radians of the robot in reference of the heading
+     *                              angle of the driver's true forward direction.
+     * @param isClockwisePositive   If the radians given in {@code headingRadians} is positive
+     *                              when representing a clockwise rotation.
+     * @see #drive(double, double, double)
+     */
+    public void driveFieldCentric(double axial, double lateral, double yaw, double headingRadians, boolean isClockwisePositive) {
+        double ccwHeading = isClockwisePositive ? -headingRadians : headingRadians;
+
+        double rotAxial = -lateral * Math.sin(ccwHeading) + axial * Math.cos(ccwHeading);
+        double rotLateral = lateral * Math.cos(ccwHeading) + axial * Math.sin(ccwHeading);
+
+        drive(rotAxial, rotLateral, yaw);
+    }
+
+    /**
      * Drives the drivetrain by setting motor power derived from the axis parameter values.
      * Calculates motor power through standard mecanum wheel kinematics, making sure that the
      * final power value is between -1 and 1, dividing by the larger denominator, maintaining
