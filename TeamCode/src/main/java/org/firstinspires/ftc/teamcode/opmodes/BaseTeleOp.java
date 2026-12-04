@@ -18,6 +18,8 @@ public abstract class BaseTeleOp extends OpMode {
         return new Controls(gamepad1);
     }
 
+    protected void updateDebug() { robot.setDebug(controls.debugToggle()); }
+
     public void init_teleop() {}
     public void init_loop_teleop() {}
     public void start_teleop() {}
@@ -43,6 +45,7 @@ public abstract class BaseTeleOp extends OpMode {
 
     @Override public void loop() {
         robot.lynxHubManager.clearBulkCache();
+        updateDebug();
         loop_teleop();
         robot.reportTelemetry();
     }
