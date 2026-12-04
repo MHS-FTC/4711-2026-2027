@@ -241,16 +241,28 @@ public class Drivetrain implements TelemetryReporter {
      */
     @Override
     public void reportTelemetry(RobotTelemetry telemetry) {
-        telemetry.addData("Drivetrain | Slow", "Mode", slowMode);
+        telemetry.addData("Drivetrain | Slow", "Mode",   slowMode)
+            .addDebugData("Drivetrain | Slow", "Factor", slowFactor);
 
-        telemetry.addDebugData("Drivetrain | Slow", "Factor", slowFactor);
-        telemetry.addDebugData("Drivetrain | leftFrontDrive", "Direction", frontLeftDrive.getDirection());
-        telemetry.addDebugData("Drivetrain | leftRearDrive", "Direction", rearLeftDrive.getDirection());
-        telemetry.addDebugData("Drivetrain | rightFrontDrive", "Direction", frontRightDrive.getDirection());
-        telemetry.addDebugData("Drivetrain | rightRearDrive", "Direction", rearRightDrive.getDirection());
-        telemetry.addDebugData("Drivetrain | leftFrontDrive", "Power", frontLeftDrive.getPower());
-        telemetry.addDebugData("Drivetrain | leftRearDrive", "Power", rearLeftDrive.getPower());
-        telemetry.addDebugData("Drivetrain | rightFrontDrive", "Power", frontRightDrive.getPower());
-        telemetry.addDebugData("Drivetrain | rightRearDrive", "Power", rearRightDrive.getPower());
+        telemetry.addDebugData("Drivetrain | frontLeftDrive", "Direction", frontLeftDrive.getDirection())
+                 .addDebugData("Drivetrain | frontLeftDrive", "Power",     frontLeftDrive.getPower())
+                 .addDebugData("Drivetrain | frontLeftDrive", "Position",  currentPositions.frontLeft);
+
+
+        telemetry.addDebugData("Drivetrain | frontRightDrive", "Direction", frontRightDrive.getDirection())
+                 .addDebugData("Drivetrain | frontRightDrive", "Power",     frontRightDrive.getPower())
+                 .addDebugData("Drivetrain | frontRightDrive", "Position",  currentPositions.frontRight);
+
+
+        telemetry.addDebugData("Drivetrain | rearLeftDrive", "Direction", rearLeftDrive.getDirection())
+                 .addDebugData("Drivetrain | rearLeftDrive", "Power",     rearLeftDrive.getPower())
+                 .addDebugData("Drivetrain | rearLeftDrive", "Position",  currentPositions.rearLeft);
+
+
+        telemetry.addDebugData("Drivetrain | rearRightDrive", "Direction", rearRightDrive.getDirection())
+                 .addDebugData("Drivetrain | rearRightDrive", "Power",     rearRightDrive.getPower())
+                 .addDebugData("Drivetrain | rearRightDrive", "Position",  currentPositions.rearRight);
+
+
     }
 }
