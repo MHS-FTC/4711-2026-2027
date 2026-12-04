@@ -33,6 +33,9 @@ import org.firstinspires.ftc.teamcode.utils.telemetry.TelemetryReporter;
  * }</pre>
  */
 public class Drivetrain implements TelemetryReporter {
+    private static final DcMotor.ZeroPowerBehavior DEFAULT_ZERO_POWER_BEHAVIOR = DcMotor.ZeroPowerBehavior.BRAKE;
+    private static final DcMotor.RunMode DEFAULT_RUN_MODE = DcMotor.RunMode.RUN_WITHOUT_ENCODER;
+
     /**
      * The front left drivetrain motor as {@link DcMotorEx} to additional capability.
      *
@@ -88,7 +91,7 @@ public class Drivetrain implements TelemetryReporter {
      * @see Drivetrain(HardwareMap, DcMotor.ZeroPowerBehavior)
      */
     public Drivetrain(@NonNull HardwareMap hardwareMap) {
-        this(hardwareMap, DcMotor.ZeroPowerBehavior.FLOAT);
+        this(hardwareMap, DEFAULT_ZERO_POWER_BEHAVIOR);
     }
 
     /**
@@ -125,10 +128,10 @@ public class Drivetrain implements TelemetryReporter {
         rearLeftDrive.setDirection(DcMotorEx.Direction.FORWARD);
         rearRightDrive.setDirection(DcMotorEx.Direction.REVERSE);
 
-        frontLeftDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        frontRightDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        rearLeftDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        rearRightDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        frontLeftDrive.setMode(DEFAULT_RUN_MODE);
+        frontRightDrive.setMode(DEFAULT_RUN_MODE);
+        rearLeftDrive.setMode(DEFAULT_RUN_MODE);
+        rearRightDrive.setMode(DEFAULT_RUN_MODE);
     }
 
     /**
