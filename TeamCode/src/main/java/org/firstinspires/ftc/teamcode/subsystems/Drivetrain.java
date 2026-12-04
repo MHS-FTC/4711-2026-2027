@@ -35,6 +35,7 @@ import org.firstinspires.ftc.teamcode.utils.telemetry.TelemetryReporter;
 public class Drivetrain implements TelemetryReporter {
     private static final DcMotor.ZeroPowerBehavior DEFAULT_ZERO_POWER_BEHAVIOR = DcMotor.ZeroPowerBehavior.BRAKE;
     private static final DcMotor.RunMode DEFAULT_RUN_MODE = DcMotor.RunMode.RUN_WITHOUT_ENCODER;
+    private final WheelPositions currentPositions = new WheelPositions();
 
     /**
      * The front left drivetrain motor as {@link DcMotorEx} to additional capability.
@@ -81,6 +82,13 @@ public class Drivetrain implements TelemetryReporter {
      * @see #setSlowFactor(double)
      */
     private double slowFactor = 0.5;
+
+    public static class WheelPositions {
+        public int frontLeft;
+        public int frontRight;
+        public int rearLeft;
+        public int rearRight;
+    }
 
     /**
      * Minimal constructor with a default {@link DcMotor.ZeroPowerBehavior} of
@@ -206,6 +214,16 @@ public class Drivetrain implements TelemetryReporter {
         rearLeftDrive.setMode(DEFAULT_RUN_MODE);
         rearRightDrive.setMode(DEFAULT_RUN_MODE);
     }
+
+    public WheelPositions getWheelPositions() {
+        currentPositions.frontLeft = frontLeftDrive.getCurrentPosition();
+        currentPositions.frontRight = frontRightDrive.getCurrentPosition();
+        currentPositions.rearLeft = rearLeftDrive.getCurrentPosition();
+        currentPositions.rearRight = rearRightDrive.getCurrentPosition();
+
+        return currentPositions;
+    }
+
     /**
      * Setter method for the {@link #slowFactor}. Useful for creating dynamic slow mode options
      * for the drivetrain.
