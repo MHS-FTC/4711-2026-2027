@@ -5,6 +5,7 @@ import androidx.annotation.NonNull;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.utils.telemetry.RobotTelemetry;
 import org.firstinspires.ftc.teamcode.utils.telemetry.TelemetryReporter;
@@ -231,7 +232,7 @@ public class Drivetrain implements TelemetryReporter {
      * @param value Double between 0 and 1 representing the new {@link #slowFactor}.
      * @see #slowFactor
      */
-     public void setSlowFactor(double value) { slowFactor = value;}
+     public void setSlowFactor(double value) { slowFactor = Range.clip(value, 0.0, 1.0);}
 
     /**
      * Standardized {@link TelemetryReporter#reportTelemetry(RobotTelemetry) reportTelemetry} method
