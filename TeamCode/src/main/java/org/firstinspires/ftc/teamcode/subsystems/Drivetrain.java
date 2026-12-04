@@ -124,6 +124,11 @@ public class Drivetrain implements TelemetryReporter {
         frontRightDrive.setDirection(DcMotorEx.Direction.REVERSE);
         rearLeftDrive.setDirection(DcMotorEx.Direction.FORWARD);
         rearRightDrive.setDirection(DcMotorEx.Direction.REVERSE);
+
+        frontLeftDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        frontRightDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        rearLeftDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        rearRightDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
 
     /**
