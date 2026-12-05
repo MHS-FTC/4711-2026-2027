@@ -28,7 +28,6 @@ public abstract class BaseTeleOp extends OpMode {
 
     @Override
     public void init() {
-        robot.status.set(RobotStatus.INIT);
         robot = createRobot();
         controls = mapControls();
         init_teleop();
