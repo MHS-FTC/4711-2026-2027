@@ -11,6 +11,7 @@ public class Constants {
         public Input.AxisBind driveLateral;
         public Input.AxisBind driveYaw;
         public Input.ButtonBind slowMode;
+        public Input.ButtonBind headingToggle;
         public Input.ButtonBind intakeToggle;
 
         @NonNull
@@ -23,6 +24,7 @@ public class Constants {
             p.driveLateral = new Input.AxisBind(Input.Controller.DRIVER_1, Input.Axis.LEFT_X);
             p.driveYaw = new Input.AxisBind(Input.Controller.DRIVER_1, Input.Axis.RIGHT_X);
             p.slowMode = new Input.ButtonBind(Input.Controller.DRIVER_1, Input.Button.RIGHT_BUMPER);
+            p.headingToggle = new Input.ButtonBind(Input.Controller.DRIVER_1, Input.Button.LEFT_BUMPER);
             p.intakeToggle = new Input.ButtonBind(Input.Controller.DRIVER_1, Input.Button.A);
 
             return p;
