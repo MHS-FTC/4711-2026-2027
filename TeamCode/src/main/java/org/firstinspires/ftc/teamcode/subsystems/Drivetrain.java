@@ -66,6 +66,8 @@ public class Drivetrain implements TelemetryReporter {
      */
     private DcMotorEx rearRightDrive;
 
+    private boolean fieldCentric = true;
+
     /**
      * Indication of whether slowMode is active or not. Controls whether the {@link slowFactor}
      * is applied when setting the motor power.
@@ -140,6 +142,14 @@ public class Drivetrain implements TelemetryReporter {
         resetEncoders();
     }
 
+    public void driveToggable(double axial, double lateral, double yaw, double headingRadians, boolean isClockwisePositive) {
+        if (fieldCentric) {
+            driveFieldCentric(axial, lateral, yaw, headingRadians, isClockwisePositive);
+        } else {
+            driveRobotCentric(axial, lateral, yaw);
+        }
+    }
+
     /**
      * Drives the drivetrain with a constant heading that matches the heading of the driver.
      * Makes use of the already existing {@link #drive} method that takes in axial, lateral,
@@ -162,7 +172,7 @@ public class Drivetrain implements TelemetryReporter {
         double rotAxial = -lateral * Math.sin(ccwHeading) + axial * Math.cos(ccwHeading);
         double rotLateral = lateral * Math.cos(ccwHeading) + axial * Math.sin(ccwHeading);
 
-        drive(rotAxial, rotLateral, yaw);
+        driveRobotCentric(rotAxial, rotLateral, yaw);
     }
 
     /**
@@ -176,6 +186,7 @@ public class Drivetrain implements TelemetryReporter {
      * @param yaw       Controls rotational drive.
      */
      public void drive(double axial, double lateral, double yaw) {
+     public void driveRobotCentric(double axial, double lateral, double yaw) {
         double max;
 
         double frontLeftPower   = axial + lateral + yaw;
@@ -208,6 +219,14 @@ public class Drivetrain implements TelemetryReporter {
         rearRightDrive.setPower(rearRightPower);
      }
 
+    public void setFieldCentric(boolean value) { fieldCentric = value; }
+
+    public void toggleFieldCentric() { fieldCentric = !fieldCentric; }
+
+    public void toggleFieldCentric(boolean wasButtonAction) {
+        if (wasButtonAction) { toggleFieldCentric(); }
+    }
+    
     /**
      * Setter for {@link #slowMode}. Useful for accepting gamepad button state.
      *
