@@ -6,6 +6,7 @@ import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.subsystems.RobotIMU;
 import org.firstinspires.ftc.teamcode.utils.hardware.LynxHubManager;
 import org.firstinspires.ftc.teamcode.utils.status.RobotStatus;
 import org.firstinspires.ftc.teamcode.utils.status.Status;
@@ -81,6 +82,7 @@ public class Robot {
     /**
      * Drivetrain subsystem that is initialized and handled automatically.
      */
+    public RobotIMU imu;
     public Drivetrain drivetrain;
     /**
      * Intake subsystem that is initialized and handled automatically.
@@ -204,6 +206,7 @@ public class Robot {
         robotTelemetry  = new RobotTelemetry(telemetry, debug);
         status          = new Status(initialStatus);
         lynxHubManager  = new LynxHubManager(hardwareMap, bulkCachingMode);
+        imu             = new RobotIMU(hardwareMap);
 
         EnumSet<Subsystem> active = EnumSet.noneOf(Subsystem.class);
         if (enabledSubsystems != null) {
