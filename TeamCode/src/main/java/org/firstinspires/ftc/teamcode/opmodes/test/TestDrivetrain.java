@@ -16,7 +16,7 @@ public class TestDrivetrain extends BaseTeleOp {
         robot.drivetrain.setSlowMode(controls.isSlowModeActive());
 
         robot.drivetrain.toggleFieldCentric(controls.wasHeadingTogglePressed());
-        robot.drivetrain.driveToggable(
+        robot.drivetrain.driveToggleable(
                 controls.getDriveAxial(),
                 controls.getDriveLateral(),
                 controls.getDriveYaw(),

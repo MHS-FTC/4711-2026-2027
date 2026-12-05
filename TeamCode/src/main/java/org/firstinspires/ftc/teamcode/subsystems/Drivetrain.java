@@ -147,6 +147,7 @@ public class Drivetrain implements TelemetryReporter {
     }
 
     public void driveToggable(double axial, double lateral, double yaw, double headingRadians, boolean isClockwisePositive) {
+    public void driveToggleable(double axial, double lateral, double yaw, double headingRadians, boolean isClockwisePositive) {
         if (fieldCentric) {
             driveFieldCentric(axial, lateral, yaw, headingRadians, isClockwisePositive);
         } else {
