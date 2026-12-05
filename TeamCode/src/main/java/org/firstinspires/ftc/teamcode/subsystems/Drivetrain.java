@@ -226,6 +226,8 @@ public class Drivetrain implements TelemetryReporter {
 
     public void setFieldCentric(boolean value) { fieldCentric = value; }
 
+    public boolean isFieldCentric() { return fieldCentric;}
+
     public void toggleFieldCentric() { fieldCentric = !fieldCentric; }
 
     public void toggleFieldCentric(boolean wasButtonAction) {
