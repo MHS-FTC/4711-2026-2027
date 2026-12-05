@@ -66,6 +66,10 @@ public class Drivetrain implements TelemetryReporter {
      */
     private DcMotorEx rearRightDrive;
 
+    /**
+     * Indication of whether a field-centric heading is active. Controls what drive mode the
+     * robot implements.
+     */
     private boolean fieldCentric = true;
 
     /**
@@ -150,12 +154,14 @@ public class Drivetrain implements TelemetryReporter {
         }
     }
 
+
     /**
      * Drives the drivetrain with a constant heading that matches the heading of the driver.
-     * Makes use of the already existing {@link #drive} method that takes in axial, lateral,
-     * and yaw values that control the movement of the robot with a heading that always matches
-     * the true forward movement of the robot. This method tweaks the input being given to
-     * {@link drive} to maintain a constant heading in reference to the field.
+     * Makes use of the already existing {@link #driveRobotCentric(double, double, double) driveRobotCentric}
+     * method that takes in axial, lateral, and yaw values that control the movement of the
+     * robot with a heading that always matches the true forward movement of the robot. This
+     * method tweaks the input being given to {@link #driveRobotCentric(double, double, double) driveRobotCentric}
+     * to maintain a constant heading in reference to the field.
      *
      * @param axial                 Controls forward and backward drive.
      * @param lateral               Controls left and right drive.
@@ -164,7 +170,7 @@ public class Drivetrain implements TelemetryReporter {
      *                              angle of the driver's true forward direction.
      * @param isClockwisePositive   If the radians given in {@code headingRadians} is positive
      *                              when representing a clockwise rotation.
-     * @see #drive(double, double, double)
+     * @see #driveRobotCentric(double, double, double)
      */
     public void driveFieldCentric(double axial, double lateral, double yaw, double headingRadians, boolean isClockwisePositive) {
         double ccwHeading = isClockwisePositive ? -headingRadians : headingRadians;
@@ -185,7 +191,6 @@ public class Drivetrain implements TelemetryReporter {
      * @param lateral   Controls left and right drive.
      * @param yaw       Controls rotational drive.
      */
-     public void drive(double axial, double lateral, double yaw) {
      public void driveRobotCentric(double axial, double lateral, double yaw) {
         double max;
 
@@ -254,6 +259,11 @@ public class Drivetrain implements TelemetryReporter {
      }
 
     public void resetEncoders() {
+        frontLeftDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        frontRightDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        rearLeftDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        rearRightDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+
         frontLeftDrive.setMode(DEFAULT_RUN_MODE);
         frontRightDrive.setMode(DEFAULT_RUN_MODE);
         rearLeftDrive.setMode(DEFAULT_RUN_MODE);
@@ -288,6 +298,8 @@ public class Drivetrain implements TelemetryReporter {
     public void reportTelemetry(RobotTelemetry telemetry) {
         telemetry.addData("Drivetrain | Slow", "Mode",   slowMode)
             .addDebugData("Drivetrain | Slow", "Factor", slowFactor);
+
+        getWheelPositions();
 
         telemetry.addDebugData("Drivetrain | frontLeftDrive", "Direction", frontLeftDrive.getDirection())
                  .addDebugData("Drivetrain | frontLeftDrive", "Power",     frontLeftDrive.getPower())
