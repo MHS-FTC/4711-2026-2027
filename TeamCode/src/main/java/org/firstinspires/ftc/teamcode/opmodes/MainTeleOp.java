@@ -8,10 +8,13 @@ public class MainTeleOp extends BaseTeleOp {
     public void loop_teleop() {
         robot.drivetrain.setSlowMode(controls.isSlowModeActive());
 
-        robot.drivetrain.drive(
+        robot.drivetrain.toggleFieldCentric(controls.wasHeadingTogglePressed());
+        robot.drivetrain.driveToggable(
                 controls.getDriveAxial(),
                 controls.getDriveLateral(),
-                controls.getDriveYaw()
+                controls.getDriveYaw(),
+                robot.imu.getHeadingRadians(),
+                robot.imu.isClockwisePositive
         );
     }
 }
