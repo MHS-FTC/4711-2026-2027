@@ -51,16 +51,26 @@ public class Robot {
     private final RobotTelemetry robotTelemetry;
     private final List<TelemetryReporter> activeSubsystems = new ArrayList<>();
 
-    /** Always initialized during construction. */
+    /**
+     * Always initialized during construction.
+     */
     public Status status;
-    /** Always initialized during construction. */
+    /**
+     * Always initialized during construction.
+     */
     public LynxHubManager lynxHubManager;
-    /** Always initialized during construction. */
+    /**
+     * Always initialized during construction.
+     */
     public RobotIMU imu;
 
-    /** Drivetrain subsystem; {@code null} if excluded from {@code enabledSubsystems} at construction. */
+    /**
+     * Drivetrain subsystem; {@code null} if excluded from {@code enabledSubsystems} at construction.
+     */
     public Drivetrain drivetrain;
-    /** Intake subsystem; {@code null} if excluded from {@code enabledSubsystems} at construction. */
+    /**
+     * Intake subsystem; {@code null} if excluded from {@code enabledSubsystems} at construction.
+     */
     public Intake intake;
 
     public enum Subsystem {
@@ -68,22 +78,30 @@ public class Robot {
         INTAKE
     }
 
-    /** Creates a robot with default initial status, bulk caching mode, debug state, and active subsystems. */
+    /**
+     * Creates a robot with default initial status, bulk caching mode, debug state, and active subsystems.
+     */
     public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry) {
         this(hardwareMap, telemetry, DEFAULT_STATUS, DEFAULT_BULK_CACHING_MODE, DEFAULT_DEBUG, DEFAULT_SUBSYSTEMS);
     }
 
-    /** Creates a robot with custom initial status and all subsystems enabled. */
+    /**
+     * Creates a robot with custom initial status and all subsystems enabled.
+     */
     public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry, @NonNull RobotStatus initialStatus) {
         this(hardwareMap, telemetry, initialStatus, DEFAULT_BULK_CACHING_MODE, DEFAULT_DEBUG, DEFAULT_SUBSYSTEMS);
     }
 
-    /** Creates a robot with custom Lynx bulk caching mode and all subsystems enabled. */
+    /**
+     * Creates a robot with custom Lynx bulk caching mode and all subsystems enabled.
+     */
     public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry, @NonNull LynxModule.BulkCachingMode bulkCachingMode) {
         this(hardwareMap, telemetry, DEFAULT_STATUS, bulkCachingMode, DEFAULT_DEBUG, DEFAULT_SUBSYSTEMS);
     }
 
-    /** Creates a robot with custom initial debug state and all subsystems enabled. */
+    /**
+     * Creates a robot with custom initial debug state and all subsystems enabled.
+     */
     public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry, boolean debug) {
         this(hardwareMap, telemetry, DEFAULT_STATUS, DEFAULT_BULK_CACHING_MODE, debug, DEFAULT_SUBSYSTEMS);
     }
@@ -113,10 +131,10 @@ public class Robot {
             Subsystem... enabledSubsystems
     ) {
         this.debug = debug;
-        robotTelemetry  = new RobotTelemetry(telemetry, debug);
-        status          = new Status(initialStatus);
-        lynxHubManager  = new LynxHubManager(hardwareMap, bulkCachingMode);
-        imu             = new RobotIMU(hardwareMap);
+        robotTelemetry = new RobotTelemetry(telemetry, debug);
+        status = new Status(initialStatus);
+        lynxHubManager = new LynxHubManager(hardwareMap, bulkCachingMode);
+        imu = new RobotIMU(hardwareMap);
 
         EnumSet<Subsystem> active = EnumSet.noneOf(Subsystem.class);
         if (enabledSubsystems != null) {
@@ -136,9 +154,13 @@ public class Robot {
 
     }
 
-    /** Logs current telemetry data from status and active subsystems if update interval has elapsed. */
+    /**
+     * Logs current telemetry data from status and active subsystems if update interval has elapsed.
+     */
     public void reportTelemetry() {
-        if (!robotTelemetry.shouldUpdate()) { return; }
+        if (!robotTelemetry.shouldUpdate()) {
+            return;
+        }
 
         status.reportTelemetry(robotTelemetry);
 
@@ -165,7 +187,9 @@ public class Robot {
      *                        {@code true} (intended for edge-triggered button inputs).
      */
     public void toggleDebug(boolean buttonWasAction) {
-        if (!buttonWasAction) { return; }
+        if (!buttonWasAction) {
+            return;
+        }
         debug = !debug;
         robotTelemetry.toggleDebug();
     }
@@ -175,5 +199,7 @@ public class Robot {
         robotTelemetry.setDebug(value);
     }
 
-    public boolean getDebug() { return debug; }
+    public boolean getDebug() {
+        return debug;
+    }
 }
