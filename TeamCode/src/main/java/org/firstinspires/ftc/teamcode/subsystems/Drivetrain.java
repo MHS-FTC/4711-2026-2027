@@ -42,6 +42,7 @@ import org.firstinspires.ftc.teamcode.utils.telemetry.TelemetryReporter;
 public class Drivetrain implements TelemetryReporter {
     private static final DcMotor.ZeroPowerBehavior DEFAULT_ZERO_POWER_BEHAVIOR = DcMotor.ZeroPowerBehavior.BRAKE;
     private static final DcMotor.RunMode DEFAULT_RUN_MODE = DcMotor.RunMode.RUN_WITHOUT_ENCODER;
+
     private final WheelPositions currentPositions = new WheelPositions();
 
     private DcMotorEx frontLeftDrive;
@@ -93,20 +94,6 @@ public class Drivetrain implements TelemetryReporter {
         rearRightDrive.setZeroPowerBehavior(zeroPowerBehavior);
     }
 
-    private void basicMotorSetup(@NonNull HardwareMap hardwareMap) {
-        frontLeftDrive = hardwareMap.get(DcMotorEx.class, "frontLeftDrive");
-        frontRightDrive = hardwareMap.get(DcMotorEx.class, "frontRightDrive");
-        rearLeftDrive = hardwareMap.get(DcMotorEx.class, "rearLeftDrive");
-        rearRightDrive = hardwareMap.get(DcMotorEx.class, "rearRightDrive");
-
-        frontLeftDrive.setDirection(DcMotorEx.Direction.FORWARD);
-        frontRightDrive.setDirection(DcMotorEx.Direction.REVERSE);
-        rearLeftDrive.setDirection(DcMotorEx.Direction.FORWARD);
-        rearRightDrive.setDirection(DcMotorEx.Direction.REVERSE);
-
-        resetEncoders();
-    }
-
     /**
      * Drives with a field-centric heading if {@link #isFieldCentric()}, or a robot-centric
      * heading otherwise.
@@ -154,40 +141,42 @@ public class Drivetrain implements TelemetryReporter {
      * @param lateral Left/right movement. {@code +1.0} moves right.
      * @param yaw     Rotational movement. {@code +1.0} rotates right.
      */
-     public void driveRobotCentric(double axial, double lateral, double yaw) {
+    public void driveRobotCentric(double axial, double lateral, double yaw) {
         double max;
 
-        double frontLeftPower   = axial + lateral + yaw;
-        double rearLeftPower    = axial - lateral + yaw;
-        double frontRightPower  = axial - lateral - yaw;
-        double rearRightPower   = axial + lateral - yaw;
+        double frontLeftPower = axial + lateral + yaw;
+        double rearLeftPower = axial - lateral + yaw;
+        double frontRightPower = axial - lateral - yaw;
+        double rearRightPower = axial + lateral - yaw;
 
         max = Math.max(Math.abs(frontLeftPower), Math.abs(rearLeftPower));
         max = Math.max(max, Math.abs(frontRightPower));
         max = Math.max(max, Math.abs(rearRightPower));
 
         if (max > 1.0) {
-            frontLeftPower  /= max;
-            rearLeftPower   /= max;
+            frontLeftPower /= max;
+            rearLeftPower /= max;
             frontRightPower /= max;
-            rearRightPower  /= max;
+            rearRightPower /= max;
 
         }
 
         if (slowMode) {
-            frontLeftPower  *= slowFactor;
-            rearLeftPower   *= slowFactor;
+            frontLeftPower *= slowFactor;
+            rearLeftPower *= slowFactor;
             frontRightPower *= slowFactor;
-            rearRightPower  *= slowFactor;
+            rearRightPower *= slowFactor;
         }
 
         frontLeftDrive.setPower(frontLeftPower);
         rearLeftDrive.setPower(rearLeftPower);
         frontRightDrive.setPower(frontRightPower);
         rearRightDrive.setPower(rearRightPower);
-     }
+    }
 
-    public void setFieldCentric(boolean value) { fieldCentric = value; }
+    public void setFieldCentric(boolean value) {
+        fieldCentric = value;
+    }
 
     /**
      * Gets heading state of the robot.
@@ -195,7 +184,9 @@ public class Drivetrain implements TelemetryReporter {
      * @return {@code true} if field-centric heading is enabled, {@code false} if robot-centric
      * heading is enabled.
      */
-    public boolean isFieldCentric() { return fieldCentric; }
+    public boolean isFieldCentric() {
+        return fieldCentric;
+    }
 
     /**
      * Switches between field-centric and robot-centric headings. Call once per state change
@@ -203,7 +194,9 @@ public class Drivetrain implements TelemetryReporter {
      *
      * @see #toggleFieldCentric(boolean)
      */
-    public void toggleFieldCentric() { fieldCentric = !fieldCentric; }
+    public void toggleFieldCentric() {
+        fieldCentric = !fieldCentric;
+    }
 
     /**
      * Switches between field-centric and robot-centric driving.
@@ -212,10 +205,14 @@ public class Drivetrain implements TelemetryReporter {
      *                        {@code true} (intended for edge-triggered button inputs).
      */
     public void toggleFieldCentric(boolean wasButtonAction) {
-        if (wasButtonAction) { toggleFieldCentric(); }
+        if (wasButtonAction) {
+            toggleFieldCentric();
+        }
     }
 
-    public void setSlowMode(boolean value) { slowMode = value; }
+    public void setSlowMode(boolean value) {
+        slowMode = value;
+    }
 
     /**
      * Switches between slow and regular speed. Call once per state change rather than
@@ -223,7 +220,9 @@ public class Drivetrain implements TelemetryReporter {
      *
      * @see #toggleSlowMode(boolean)
      */
-    public void toggleSlowMode() { slowMode = !slowMode; }
+    public void toggleSlowMode() {
+        slowMode = !slowMode;
+    }
 
     /**
      * Switches between slow and regular speed.
@@ -232,7 +231,9 @@ public class Drivetrain implements TelemetryReporter {
      *                        {@code true} (intended for edge-triggered button inputs).
      */
     public void toggleSlowMode(boolean wasButtonAction) {
-        if (wasButtonAction) { toggleSlowMode(); }
+        if (wasButtonAction) {
+            toggleSlowMode();
+        }
     }
 
     /**
@@ -271,25 +272,50 @@ public class Drivetrain implements TelemetryReporter {
      *              {@link Range#clip(double, double, double) clipped} to nearest in-range value.
      *              {@code 0.0} means no motor power, {@code 1.0} means no effect.
      */
-    public void setSlowFactor(double value) { slowFactor = Range.clip(value, 0.0, 1.0); }
+    public void setSlowFactor(double value) {
+        slowFactor = Range.clip(value, 0.0, 1.0);
+    }
 
     @Override
     public void reportTelemetry(RobotTelemetry telemetry) {
-        telemetry.addData("Drivetrain | Slow", "Mode", slowMode).addDebugData("Drivetrain | Slow", "Factor", slowFactor);
+        // @formatter:off
+        telemetry.addData("Drivetrain | Slow", "Mode", slowMode)
+                .addDebugData("Drivetrain | Slow", "Factor", slowFactor);
 
         getWheelPositions();
 
-        telemetry.addDebugData("Drivetrain | frontLeftDrive", "Direction", frontLeftDrive.getDirection()).addDebugData("Drivetrain | frontLeftDrive", "Power", frontLeftDrive.getPower()).addDebugData("Drivetrain | frontLeftDrive", "Position", currentPositions.frontLeft);
+        telemetry.addDebugData("Drivetrain | frontLeftDrive", "Direction", frontLeftDrive.getDirection())
+                .addDebugData("Drivetrain | frontLeftDrive", "Power", frontLeftDrive.getPower())
+                .addDebugData("Drivetrain | frontLeftDrive", "Position", currentPositions.frontLeft);
 
 
-        telemetry.addDebugData("Drivetrain | frontRightDrive", "Direction", frontRightDrive.getDirection()).addDebugData("Drivetrain | frontRightDrive", "Power", frontRightDrive.getPower()).addDebugData("Drivetrain | frontRightDrive", "Position", currentPositions.frontRight);
+        telemetry.addDebugData("Drivetrain | frontRightDrive", "Direction", frontRightDrive.getDirection())
+                .addDebugData("Drivetrain | frontRightDrive", "Power", frontRightDrive.getPower())
+                .addDebugData("Drivetrain | frontRightDrive", "Position", currentPositions.frontRight);
 
 
-        telemetry.addDebugData("Drivetrain | rearLeftDrive", "Direction", rearLeftDrive.getDirection()).addDebugData("Drivetrain | rearLeftDrive", "Power", rearLeftDrive.getPower()).addDebugData("Drivetrain | rearLeftDrive", "Position", currentPositions.rearLeft);
+        telemetry.addDebugData("Drivetrain | rearLeftDrive", "Direction", rearLeftDrive.getDirection())
+                .addDebugData("Drivetrain | rearLeftDrive", "Power", rearLeftDrive.getPower())
+                .addDebugData("Drivetrain | rearLeftDrive", "Position", currentPositions.rearLeft);
 
 
-        telemetry.addDebugData("Drivetrain | rearRightDrive", "Direction", rearRightDrive.getDirection()).addDebugData("Drivetrain | rearRightDrive", "Power", rearRightDrive.getPower()).addDebugData("Drivetrain | rearRightDrive", "Position", currentPositions.rearRight);
+        telemetry.addDebugData("Drivetrain | rearRightDrive", "Direction", rearRightDrive.getDirection())
+                .addDebugData("Drivetrain | rearRightDrive", "Power", rearRightDrive.getPower())
+                .addDebugData("Drivetrain | rearRightDrive", "Position", currentPositions.rearRight);
+        // @formatter:on
+    }
 
+    private void basicMotorSetup(@NonNull HardwareMap hardwareMap) {
+        frontLeftDrive = hardwareMap.get(DcMotorEx.class, "frontLeftDrive");
+        frontRightDrive = hardwareMap.get(DcMotorEx.class, "frontRightDrive");
+        rearLeftDrive = hardwareMap.get(DcMotorEx.class, "rearLeftDrive");
+        rearRightDrive = hardwareMap.get(DcMotorEx.class, "rearRightDrive");
 
+        frontLeftDrive.setDirection(DcMotorEx.Direction.FORWARD);
+        frontRightDrive.setDirection(DcMotorEx.Direction.REVERSE);
+        rearLeftDrive.setDirection(DcMotorEx.Direction.FORWARD);
+        rearRightDrive.setDirection(DcMotorEx.Direction.REVERSE);
+
+        resetEncoders();
     }
 }
