@@ -170,10 +170,7 @@ public class RobotTelemetry {
      */
     public boolean shouldUpdate() {
         if (updateTimer.milliseconds() >= updateIntervalMs) {
-            updateTimer.reset();
             readyToUpdate = true;
-        } else {
-            readyToUpdate = false;
         }
         return readyToUpdate;
     }
@@ -186,6 +183,7 @@ public class RobotTelemetry {
     public void update() {
         if (readyToUpdate) {
             telemetry.update();
+            updateTimer.reset();
             readyToUpdate = false;
         }
     }
