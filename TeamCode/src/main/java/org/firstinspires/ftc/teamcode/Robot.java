@@ -21,26 +21,23 @@ import java.util.EnumSet;
 import java.util.List;
 
 /**
- * Represents the robot as a whole, containing subassemblies and other util objects. Accepts the
- * {@link HardwareMap} and {@link Telemetry} instances from the
- * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}. Automates the initialization of
- * subassemblies and objects, simplifying the interface later on.
+ * Central hardware container that initializes and coordinates robot subsystems, telemetry, and Lynx hubs.
  *
- * <p>Example Usage:
+ * <p>Expects {@link HardwareMap} devices for the IMU, Lynx hubs, and any enabled subsystems to be
+ * configured in the active robot configuration profile.
+ *
+ * <p>Example usage in {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}:
  * <pre>{@code
+ * public Robot robot;
+ *
  * @Override
  * public void init() {
  *     robot = new Robot(hardwareMap, telemetry);
  * }
  *
- * @Override
  * public void loop() {
- *     robot.subsystem.action();
- *     robot.action();
- *
- *     if (robot.variable) {
- *         robot.otherSubsystem.action();
- *     }
+ *     robot.subsystem.action;
+ *     robot.reportTelemetry;
  * }
  * }</pre>
  */
@@ -50,43 +47,20 @@ public class Robot {
     private static final boolean DEFAULT_DEBUG = false;
     private static final Subsystem[] DEFAULT_SUBSYSTEMS = Subsystem.values();
 
-    /**
-     * Debug value of the robot, can be used to trigger certain actions or events and can be set
-     * or toggled when desired.
-     *
-     * @see #toggleDebug()
-     * @see #setDebug(boolean)
-     */
     private boolean debug;
-    /**
-     * Telemetry wrapper to handle telemetry events.
-     *
-     * @see #reportTelemetry()
-     */
     private final RobotTelemetry robotTelemetry;
-    /**
-     * Quick access to all enabled subsystems that implement the {@link TelemetryReporter}
-     * for reporting the telemetry of the subsystems.
-     *
-     * @see #reportTelemetry()
-     */
     private final List<TelemetryReporter> activeSubsystems = new ArrayList<>();
-    /**
-     * Status object to keep track of status and aid in debugging.
-     */
+
+    /** Always initialized during construction. */
     public Status status;
-    /**
-     * {@link com.qualcomm.hardware.lynx.LynxModule LynxModule} manager for each hardware component.
-     */
+    /** Always initialized during construction. */
     public LynxHubManager lynxHubManager;
-    /**
-     * Drivetrain subsystem that is initialized and handled automatically.
-     */
+    /** Always initialized during construction. */
     public RobotIMU imu;
+
+    /** Drivetrain subsystem; {@code null} if excluded from {@code enabledSubsystems} at construction. */
     public Drivetrain drivetrain;
-    /**
-     * Intake subsystem that is initialized and handled automatically.
-     */
+    /** Intake subsystem; {@code null} if excluded from {@code enabledSubsystems} at construction. */
     public Intake intake;
 
     public enum Subsystem {
@@ -94,105 +68,41 @@ public class Robot {
         INTAKE
     }
 
-    /**
-     * Minimal constructor with an initial {@link RobotStatus} value of {@link RobotStatus#INIT}
-     * , an initial {@link #debug} value of {@code false} and all subsystems enabled by default.
-     *
-     * @param hardwareMap   An instance of {@link HardwareMap} given by
-     * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
-     * @param telemetry     The underlying FTC {@link Telemetry} object from the OpMode.
-     * @see Robot(HardwareMap, Telemetry, RobotStatus)
-     * @see Robot(HardwareMap, Telemetry, LynxModule.BulkCachingMode)
-     * @see Robot(HardwareMap, Telemetry, boolean)
-     * @see Robot(HardwareMap, Telemetry, Subsystem...)
-     * @see Robot(HardwareMap, Telemetry, RobotStatus, LynxModule.BulkCachingMode, boolean, Subsystem...)
-     */
+    /** Creates a robot with default initial status, bulk caching mode, debug state, and active subsystems. */
     public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry) {
         this(hardwareMap, telemetry, DEFAULT_STATUS, DEFAULT_BULK_CACHING_MODE, DEFAULT_DEBUG, DEFAULT_SUBSYSTEMS);
     }
 
-    /**
-     * Constructor with a custom initial {@link RobotStatus} value.
-     *
-     * @param hardwareMap   An instance of {@link HardwareMap} given by
-     * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
-     * @param telemetry     The underlying FTC {@link Telemetry} object from the OpMode.
-     * @param initialStatus Desired status to be initially set.
-     * @see Robot(HardwareMap, Telemetry)
-     * @see Robot(HardwareMap, Telemetry, LynxModule.BulkCachingMode)
-     * @see Robot(HardwareMap, Telemetry, boolean)
-     * @see Robot(HardwareMap, Telemetry, Subsystem...)
-     * @see Robot(HardwareMap, Telemetry, RobotStatus, LynxModule.BulkCachingMode, boolean, Subsystem...)
-     */
+    /** Creates a robot with custom initial status and all subsystems enabled. */
     public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry, @NonNull RobotStatus initialStatus) {
         this(hardwareMap, telemetry, initialStatus, DEFAULT_BULK_CACHING_MODE, DEFAULT_DEBUG, DEFAULT_SUBSYSTEMS);
     }
 
-    /**
-     * Constructor with a custom initial {@link LynxModule.BulkCachingMode} value.
-     *
-     * @param hardwareMap       An instance of {@link HardwareMap} given by
-     * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
-     * @param telemetry         The underlying FTC {@link Telemetry} object from the OpMode.
-     * @param bulkCachingMode   Initial bulk caching mode.
-     * @see Robot(HardwareMap, Telemetry)
-     * @see Robot(HardwareMap, Telemetry, RobotStatus)
-     * @see Robot(HardwareMap, Telemetry, boolean)
-     * @see Robot(HardwareMap, Telemetry, Subsystem...)
-     * @see Robot(HardwareMap, Telemetry, RobotStatus, LynxModule.BulkCachingMode, boolean, Subsystem...)
-     */
+    /** Creates a robot with custom Lynx bulk caching mode and all subsystems enabled. */
     public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry, @NonNull LynxModule.BulkCachingMode bulkCachingMode) {
         this(hardwareMap, telemetry, DEFAULT_STATUS, bulkCachingMode, DEFAULT_DEBUG, DEFAULT_SUBSYSTEMS);
     }
 
-    /**
-     * Constructor with a custom initial {@link #debug} value.
-     *
-     * @param hardwareMap   An instance of {@link HardwareMap} given by
-     * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
-     * @param telemetry     The underlying FTC {@link Telemetry} object from the OpMode.
-     * @param debug         Whether debug actions occur initially.
-     * @see Robot(HardwareMap, Telemetry)
-     * @see Robot(HardwareMap, Telemetry, RobotStatus)
-     * @see Robot(HardwareMap, Telemetry, LynxModule.BulkCachingMode)
-     * @see Robot(HardwareMap, Telemetry, Subsystem...)
-     * @see Robot(HardwareMap, Telemetry, RobotStatus, LynxModule.BulkCachingMode, boolean, Subsystem...)
-     */
+    /** Creates a robot with custom initial debug state and all subsystems enabled. */
     public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry, boolean debug) {
         this(hardwareMap, telemetry, DEFAULT_STATUS, DEFAULT_BULK_CACHING_MODE, debug, DEFAULT_SUBSYSTEMS);
     }
 
     /**
-     * Constructor that initializes only the specified subsystems.
+     * Creates a robot with only the specified subsystems enabled.
      *
-     * @param hardwareMap       An instance of {@link HardwareMap} given by
-     * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
-     * @param telemetry         The underlying FTC {@link Telemetry} object from the OpMode.
-     * @param enabledSubsystems Enables the subsystems specified.
-     * @see Robot(HardwareMap, Telemetry)
-     * @see Robot(HardwareMap, Telemetry, RobotStatus)
-     * @see Robot(HardwareMap, Telemetry, LynxModule.BulkCachingMode)
-     * @see Robot(HardwareMap, Telemetry, RobotStatus, LynxModule.BulkCachingMode, boolean, Subsystem...)
+     * @param enabledSubsystems Active subsystems for the robot. Cannot be altered after creation;
+     *                          omitted subsystems remain {@code null}.
      */
     public Robot(@NonNull HardwareMap hardwareMap, @NonNull Telemetry telemetry, Subsystem... enabledSubsystems) {
         this(hardwareMap, telemetry, DEFAULT_STATUS, DEFAULT_BULK_CACHING_MODE, DEFAULT_DEBUG, enabledSubsystems);
     }
 
     /**
-     * Full constructor without defaults.
+     * Creates a robot with custom initial status, bulk caching mode, debug state, and active subsystems.
      *
-     * @param hardwareMap       An instance of {@link HardwareMap} given by
-     * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
-     * @param telemetry         The underlying FTC {@link Telemetry} object from the OpMode.
-     * @param initialStatus     Desired status to be initially set.
-     * @param bulkCachingMode   Initial bulk caching mode.
-     * @param debug             Whether debug actions occur initially.
-     * @param enabledSubsystems Enables the subsystems specified.
-     * @see Robot(HardwareMap, Telemetry)
-     * @see Robot(HardwareMap, Telemetry, RobotStatus)
-     * @see Robot(HardwareMap, Telemetry, LynxModule.BulkCachingMode)
-     * @see Robot(HardwareMap, Telemetry, boolean)
-     * @see Robot(HardwareMap, Telemetry, Subsystem...)
+     * @param enabledSubsystems Active subsystems for the robot. Cannot be altered after creation;
+     *                          omitted subsystems remain {@code null}.
      */
     public Robot(
             @NonNull HardwareMap hardwareMap,
@@ -226,11 +136,7 @@ public class Robot {
 
     }
 
-    /**
-     * Calls the {@link org.firstinspires.ftc.teamcode.utils.telemetry.TelemetryReporter#reportTelemetry(RobotTelemetry) reportTelemetry(RobotTelemetry)}
-     * method from appropriate subassemblies all at once, passing the same {@link RobotTelemetry}
-     * instance to each one.
-     */
+    /** Logs current telemetry data from status and active subsystems if update interval has elapsed. */
     public void reportTelemetry() {
         if (!robotTelemetry.shouldUpdate()) { return; }
 
@@ -242,10 +148,10 @@ public class Robot {
     }
 
     /**
-     * Inverts the robot's debug state value. Calls {@link RobotTelemetry#toggleDebug() toggleDebug()}
-     * from the {@link RobotTelemetry} instance, also updating its debug value.
+     * Switches between hiding and showing debug telemetry data. Call once per state change
+     * rather than continuously in a loop.
      *
-     * @see #debug
+     * @see #toggleDebug(boolean)
      */
     public void toggleDebug() {
         debug = !debug;
@@ -253,12 +159,10 @@ public class Robot {
     }
 
     /**
-     * Inverts the robot's debug state value. Calls {@link RobotTelemetry#toggleDebug() toggleDebug()}
-     * from the {@link RobotTelemetry} instance, also updating its debug value. Accepts a boolean
-     * value derived from a buttonWasPressed or buttonWasReleased.
+     * Switches between hiding and showing debug telemetry data.
      *
-     * @param buttonWasAction Makes sure that it does not go off every iteration.
-     * @see #debug
+     * @param buttonWasAction Toggles showing debug data when {@code buttonWasAction} is
+     *                        {@code true} (intended for edge-triggered button inputs).
      */
     public void toggleDebug(boolean buttonWasAction) {
         if (!buttonWasAction) { return; }
@@ -266,27 +170,10 @@ public class Robot {
         robotTelemetry.toggleDebug();
     }
 
-    /**
-     * Sets the debug state of the robot. Calls {@link RobotTelemetry#setDebug(boolean) toggleDebug(boolean)}
-     * from the {@link RobotTelemetry} instance, also updating its debug value. Works best with the
-     * boolean return value from {@link com.qualcomm.robotcore.hardware.Gamepad Gamepad} methods
-     * such as {@link com.qualcomm.robotcore.hardware.Gamepad#backWasPressed() buttonWasReleased} or
-     * {@link com.qualcomm.robotcore.hardware.Gamepad#backWasReleased() buttonWasReleased} being passed.
-     *
-     * @param value {@code true} enables debug actions or features; {@code false} suppresses them.
-     *
-     * @see #debug
-     */
     public void setDebug(boolean value) {
         debug = value;
         robotTelemetry.setDebug(value);
     }
 
-    /**
-     * Getter method for the debug state of the robot.
-     *
-     * @return {@code true} if debug state is active; {@code false} otherwise.
-     * @see #debug
-     */
     public boolean getDebug() { return debug; }
 }
