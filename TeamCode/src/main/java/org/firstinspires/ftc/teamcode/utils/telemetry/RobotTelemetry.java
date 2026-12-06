@@ -53,7 +53,7 @@ public class RobotTelemetry {
      *
      * @see #shouldUpdate()
      */
-    private final double updateIntervalMs;
+    private final int updateIntervalMs;
 
     /**
      * Controls whether designed debug data is shown in logged in the telemetry.
@@ -99,7 +99,7 @@ public class RobotTelemetry {
      * @see RobotTelemetry(Telemetry, boolean)
      * @see RobotTelemetry(Telemetry, double, boolean)
      */
-    public RobotTelemetry(@NonNull Telemetry telemetry, double updateIntervalMs) {
+    public RobotTelemetry(@NonNull Telemetry telemetry, int updateIntervalMs) {
         this(telemetry, updateIntervalMs, false);
     }
 
@@ -127,10 +127,11 @@ public class RobotTelemetry {
      * @see RobotTelemetry(Telemetry, double)
      * @see RobotTelemetry(Telemetry, boolean)
      */
-    public RobotTelemetry(@NonNull Telemetry telemetry, double updateIntervalMs, boolean debug) {
+    public RobotTelemetry(@NonNull Telemetry telemetry, int updateIntervalMs, boolean debug) {
         this.telemetry  = telemetry;
         this.updateIntervalMs = updateIntervalMs;
         this.debug = debug;
+        telemetry.setMsTransmissionInterval(updateIntervalMs);
     }
 
     /**
