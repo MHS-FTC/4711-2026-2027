@@ -11,25 +11,31 @@ import org.firstinspires.ftc.teamcode.utils.telemetry.RobotTelemetry;
 import org.firstinspires.ftc.teamcode.utils.telemetry.TelemetryReporter;
 
 /**
- * Subsystem that controls the driving system of the robot, making use of {@link DcMotorEx}.
- * Assumes a standard mecanum wheel layout, forming an "x" overhead and an "O" from beneath.
- * Contains and makes use of a {@link #slowMode} that slows down the robot speed by a {@link #slowFactor}.
+ * Controls a four-wheel mecanum drivetrain that includes both robot- and field-centric drive, and
+ * a toggleable slow mode that applies a specified speed multiplier when active.
  *
- * <p> Example Usage in OpMode:
+ * <p>Presumes that left wheels spin normally and right wheels spin in reverse for forward movement.
+ *
+ * <p> Example usage in {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}:
  * <pre>{@code
- * @override
+ * public Drivetrain drivetrain;
+ *
+ * &#64;Override
  * public void init() {
- *     drivetrain = new Drivetrain(harwareMap);
+ *     drivetrain = new Drivetrain(hardwareMap);
  * }
  *
- * @override
  * public void loop() {
- *     drivetrain.toggleSlowMode(gamepad.right_bumper);
- *     robot.drivetrain.drive(
+ *     drivetrain.setSlowMode(gamepad.buttonWasPressed);
+ *
+ *     drivetrain.toggleFieldCentric(gamepad.buttonWasPressed);
+ *     drivetrain.driveToggleable(
  *             -gamepad.left_stick_y,
  *             gamepad.left_stick_x,
- *             gamepad.right_stick_x
- *     );
+ *             gamepad.right_stick_x,
+ *             robotHeading,
+ *             isClockwisePositive
+ *         );
  * }
  * }</pre>
  */
@@ -38,58 +44,18 @@ public class Drivetrain implements TelemetryReporter {
     private static final DcMotor.RunMode DEFAULT_RUN_MODE = DcMotor.RunMode.RUN_WITHOUT_ENCODER;
     private final WheelPositions currentPositions = new WheelPositions();
 
-    /**
-     * The front left drivetrain motor as {@link DcMotorEx} to additional capability.
-     *
-     * @see #basicMotorSetup(HardwareMap)
-     */
     private DcMotorEx frontLeftDrive;
-
-    /**
-     * The front left drivetrain motor as {@link DcMotorEx} to additional capability.
-     *
-     * @see #basicMotorSetup(HardwareMap)
-     */
     private DcMotorEx frontRightDrive;
-
-    /**
-     * The front left drivetrain motor as {@link DcMotorEx} to additional capability.
-     *
-     * @see #basicMotorSetup(HardwareMap)
-     */
     private DcMotorEx rearLeftDrive;
-
-    /**
-     * The front left drivetrain motor as {@link DcMotorEx} to additional capability.
-     *
-     * @see #basicMotorSetup(HardwareMap)
-     */
     private DcMotorEx rearRightDrive;
 
-    /**
-     * Indication of whether a field-centric heading is active. Controls what drive mode the
-     * robot implements.
-     */
     private boolean fieldCentric = true;
-
-    /**
-     * Indication of whether slowMode is active or not. Controls whether the {@link slowFactor}
-     * is applied when setting the motor power.
-     *
-     * @see #setSlowMode(boolean)
-     * @see #toggleSlowMode()
-     * @see #toggleSlowMode(boolean)
-     */
     private boolean slowMode = false;
-
-    /**
-     * A ratio, less than 1 and greater than 0. Controls the degree to which the robot is slowed down.
-     * Application is controlled by {@link slowMode}.
-     *
-     * @see #setSlowFactor(double)
-     */
     private double slowFactor = 0.5;
 
+    /**
+     * Container for the reading of each motor encoder in number of ticks.
+     */
     public static class WheelPositions {
         public int frontLeft;
         public int frontRight;
@@ -98,24 +64,25 @@ public class Drivetrain implements TelemetryReporter {
     }
 
     /**
-     * Minimal constructor with a default {@link DcMotor.ZeroPowerBehavior} of
-     * {@link DcMotor.ZeroPowerBehavior#FLOAT FLOAT}
+     * Creates a drivetrain with default zero power behavior and resets all motor encoders.
      *
-     * @param hardwareMap   An instance of {@link HardwareMap} given by
-     * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
-     * @see Drivetrain(HardwareMap, DcMotor.ZeroPowerBehavior)
+     * @param hardwareMap Expects the following motor configuration names to be present:
+     *                    {@code "frontLeftDrive"}, {@code "frontRightDrive"},
+     *                    {@code "rearLeftDrive"}, and {@code "rearRightDrive"}.
+     * @see #Drivetrain(HardwareMap, DcMotor.ZeroPowerBehavior)
      */
     public Drivetrain(@NonNull HardwareMap hardwareMap) {
         this(hardwareMap, DEFAULT_ZERO_POWER_BEHAVIOR);
     }
 
     /**
-     * Full constructor with no defaults.
+     * Creates a drivetrain with custom zero power behavior and resets all motor encoders.
      *
-     * @param hardwareMap   An instance of {@link HardwareMap} given by
-     * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
-     * @param zeroPowerBehavior Enum value from {@link DcMotor.ZeroPowerBehavior}.
-     * @see Drivetrain(HardwareMap)
+     * @param hardwareMap       Expects the following motor configuration names to be present:
+     *                          {@code "frontLeftDrive"}, {@code "frontRightDrive"},
+     *                          {@code "rearLeftDrive"}, and {@code "rearRightDrive"}.
+     * @param zeroPowerBehavior The behavior of the motors when zero power is applied.
+     * @see #Drivetrain(HardwareMap)
      */
     public Drivetrain(@NonNull HardwareMap hardwareMap, @NonNull DcMotor.ZeroPowerBehavior zeroPowerBehavior) {
         basicMotorSetup(hardwareMap);
@@ -126,12 +93,6 @@ public class Drivetrain implements TelemetryReporter {
         rearRightDrive.setZeroPowerBehavior(zeroPowerBehavior);
     }
 
-    /**
-     * Used by constructor to quickly set up all four motors without repeating code.
-     *
-     * @param hardwareMap   An instance of {@link HardwareMap} given by
-     *      * {@link com.qualcomm.robotcore.eventloop.opmode.OpMode OpMode}.
-     */
     private void basicMotorSetup(@NonNull HardwareMap hardwareMap) {
         frontLeftDrive = hardwareMap.get(DcMotorEx.class, "frontLeftDrive");
         frontRightDrive = hardwareMap.get(DcMotorEx.class, "frontRightDrive");
@@ -146,7 +107,19 @@ public class Drivetrain implements TelemetryReporter {
         resetEncoders();
     }
 
-    public void driveToggable(double axial, double lateral, double yaw, double headingRadians, boolean isClockwisePositive) {
+    /**
+     * Drives with a field-centric heading if {@link #isFieldCentric()}, or a robot-centric
+     * heading otherwise.
+     *
+     * @param axial               Forward/backward movement. {@code +1.0} moves forward.
+     * @param lateral             Left/right movement. {@code +1.0} moves right.
+     * @param yaw                 Rotational movement. {@code +1.0} rotates right.
+     * @param headingRadians      Robot heading in reference to field heading.
+     * @param isClockwisePositive {@code true} if headingRadians is positive when describing
+     *                            a clockwise rotation, {@code false} otherwise.
+     * @see #driveFieldCentric(double, double, double, double, boolean)
+     * @see #driveRobotCentric(double, double, double)
+     */
     public void driveToggleable(double axial, double lateral, double yaw, double headingRadians, boolean isClockwisePositive) {
         if (fieldCentric) {
             driveFieldCentric(axial, lateral, yaw, headingRadians, isClockwisePositive);
@@ -155,23 +128,15 @@ public class Drivetrain implements TelemetryReporter {
         }
     }
 
-
     /**
-     * Drives the drivetrain with a constant heading that matches the heading of the driver.
-     * Makes use of the already existing {@link #driveRobotCentric(double, double, double) driveRobotCentric}
-     * method that takes in axial, lateral, and yaw values that control the movement of the
-     * robot with a heading that always matches the true forward movement of the robot. This
-     * method tweaks the input being given to {@link #driveRobotCentric(double, double, double) driveRobotCentric}
-     * to maintain a constant heading in reference to the field.
+     * Drives using a field-centric heading.
      *
-     * @param axial                 Controls forward and backward drive.
-     * @param lateral               Controls left and right drive.
-     * @param yaw                   Controls rotational drive.
-     * @param headingRadians        The heading angle in radians of the robot in reference of the heading
-     *                              angle of the driver's true forward direction.
-     * @param isClockwisePositive   If the radians given in {@code headingRadians} is positive
-     *                              when representing a clockwise rotation.
-     * @see #driveRobotCentric(double, double, double)
+     * @param axial               Forward/backward movement. {@code +1.0} moves forward.
+     * @param lateral             Left/right movement. {@code +1.0} moves right.
+     * @param yaw                 Rotational movement. {@code +1.0} rotates right.
+     * @param headingRadians      Robot heading in reference to field heading.
+     * @param isClockwisePositive {@code true} if headingRadians is positive when describing
+     *                            a clockwise rotation, {@code false} otherwise.
      */
     public void driveFieldCentric(double axial, double lateral, double yaw, double headingRadians, boolean isClockwisePositive) {
         double ccwHeading = isClockwisePositive ? -headingRadians : headingRadians;
@@ -183,14 +148,11 @@ public class Drivetrain implements TelemetryReporter {
     }
 
     /**
-     * Drives the drivetrain by setting motor power derived from the axis parameter values.
-     * Calculates motor power through standard mecanum wheel kinematics, making sure that the
-     * final power value is between -1 and 1, dividing by the larger denominator, maintaining
-     * the ratio between the different values. If {@link #slowMode} is {@code true}, multiplies
-     * every motor power value by the {@link #slowFactor}, decreasing speed equally.
-     * @param axial     Controls forward and backward drive.
-     * @param lateral   Controls left and right drive.
-     * @param yaw       Controls rotational drive.
+     * Drives using a robot-centric heading.
+     *
+     * @param axial   Forward/backward movement. {@code +1.0} moves forward.
+     * @param lateral Left/right movement. {@code +1.0} moves right.
+     * @param yaw     Rotational movement. {@code +1.0} rotates right.
      */
      public void driveRobotCentric(double axial, double lateral, double yaw) {
         double max;
@@ -227,40 +189,55 @@ public class Drivetrain implements TelemetryReporter {
 
     public void setFieldCentric(boolean value) { fieldCentric = value; }
 
-    public boolean isFieldCentric() { return fieldCentric;}
+    /**
+     * Gets heading state of the robot.
+     *
+     * @return {@code true} if field-centric heading is enabled, {@code false} if robot-centric
+     * heading is enabled.
+     */
+    public boolean isFieldCentric() { return fieldCentric; }
 
+    /**
+     * Switches between field-centric and robot-centric headings. Call once per state change
+     * rather than continuously in a loop.
+     *
+     * @see #toggleFieldCentric(boolean)
+     */
     public void toggleFieldCentric() { fieldCentric = !fieldCentric; }
 
+    /**
+     * Switches between field-centric and robot-centric driving.
+     *
+     * @param wasButtonAction Toggles field-centric driving when {@code wasButtonAction} is
+     *                        {@code true} (intended for edge-triggered button inputs).
+     */
     public void toggleFieldCentric(boolean wasButtonAction) {
         if (wasButtonAction) { toggleFieldCentric(); }
     }
-    
-    /**
-     * Setter for {@link #slowMode}. Useful for accepting gamepad button state.
-     *
-     * @param value Represents if {@link #slowMode} is active.
-     * @see #slowMode
-     */
-     public void setSlowMode(boolean value) { slowMode = value; }
+
+    public void setSlowMode(boolean value) { slowMode = value; }
 
     /**
-     * Toggle for {@link #slowMode}. Useful for conditional statements in outside code.
+     * Switches between slow and regular speed. Call once per state change rather than
+     * continuously in a loop.
      *
      * @see #toggleSlowMode(boolean)
-     * @see #slowMode
      */
     public void toggleSlowMode() { slowMode = !slowMode; }
 
     /**
-     * Toggle for {@link #slowMode}. Useful for accepting gamepad button presses or releases.
-     * @param wasButtonAction  Gamepad value of buttonWasPressed or buttonWasReleased.
-     * @see #toggleSlowMode()
-     * @see #slowMode
+     * Switches between slow and regular speed.
+     *
+     * @param wasButtonAction Toggles slow mode when {@code wasButtonAction} is
+     *                        {@code true} (intended for edge-triggered button inputs).
      */
-     public void toggleSlowMode(boolean wasButtonAction) {
+    public void toggleSlowMode(boolean wasButtonAction) {
         if (wasButtonAction) { toggleSlowMode(); }
-     }
+    }
 
+    /**
+     * Resets the encoders from each motor. Sets the {@link DcMotor.RunMode} back to its default.
+     */
     public void resetEncoders() {
         frontLeftDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         frontRightDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
@@ -273,6 +250,11 @@ public class Drivetrain implements TelemetryReporter {
         rearRightDrive.setMode(DEFAULT_RUN_MODE);
     }
 
+    /**
+     * Reads and returns the current encoder positions for all four drive motors.
+     *
+     * @return A {@link WheelPositions} instance that is reused across calls and does not auto-update.
+     */
     public WheelPositions getWheelPositions() {
         currentPositions.frontLeft = frontLeftDrive.getCurrentPosition();
         currentPositions.frontRight = frontRightDrive.getCurrentPosition();
@@ -283,45 +265,30 @@ public class Drivetrain implements TelemetryReporter {
     }
 
     /**
-     * Setter method for the {@link #slowFactor}. Useful for creating dynamic slow mode options
-     * for the drivetrain.
+     * Sets the speed multiplier applied when slow mode is active.
      *
-     * @param value Double between 0 and 1 representing the new {@link #slowFactor}.
-     * @see #slowFactor
+     * @param value Range of {@code [0.0, 1.0]}. Invalid values automatically
+     *              {@link Range#clip(double, double, double) clipped} to nearest in-range value.
+     *              {@code 0.0} means no motor power, {@code 1.0} means no effect.
      */
-     public void setSlowFactor(double value) { slowFactor = Range.clip(value, 0.0, 1.0);}
+    public void setSlowFactor(double value) { slowFactor = Range.clip(value, 0.0, 1.0); }
 
-    /**
-     * Standardized {@link TelemetryReporter#reportTelemetry(RobotTelemetry) reportTelemetry} method
-     * with class specific data.
-     *
-     * @param telemetry The {@link RobotTelemetry} instance used to log subsystem data.
-     */
     @Override
     public void reportTelemetry(RobotTelemetry telemetry) {
-        telemetry.addData("Drivetrain | Slow", "Mode",   slowMode)
-            .addDebugData("Drivetrain | Slow", "Factor", slowFactor);
+        telemetry.addData("Drivetrain | Slow", "Mode", slowMode).addDebugData("Drivetrain | Slow", "Factor", slowFactor);
 
         getWheelPositions();
 
-        telemetry.addDebugData("Drivetrain | frontLeftDrive", "Direction", frontLeftDrive.getDirection())
-                 .addDebugData("Drivetrain | frontLeftDrive", "Power",     frontLeftDrive.getPower())
-                 .addDebugData("Drivetrain | frontLeftDrive", "Position",  currentPositions.frontLeft);
+        telemetry.addDebugData("Drivetrain | frontLeftDrive", "Direction", frontLeftDrive.getDirection()).addDebugData("Drivetrain | frontLeftDrive", "Power", frontLeftDrive.getPower()).addDebugData("Drivetrain | frontLeftDrive", "Position", currentPositions.frontLeft);
 
 
-        telemetry.addDebugData("Drivetrain | frontRightDrive", "Direction", frontRightDrive.getDirection())
-                 .addDebugData("Drivetrain | frontRightDrive", "Power",     frontRightDrive.getPower())
-                 .addDebugData("Drivetrain | frontRightDrive", "Position",  currentPositions.frontRight);
+        telemetry.addDebugData("Drivetrain | frontRightDrive", "Direction", frontRightDrive.getDirection()).addDebugData("Drivetrain | frontRightDrive", "Power", frontRightDrive.getPower()).addDebugData("Drivetrain | frontRightDrive", "Position", currentPositions.frontRight);
 
 
-        telemetry.addDebugData("Drivetrain | rearLeftDrive", "Direction", rearLeftDrive.getDirection())
-                 .addDebugData("Drivetrain | rearLeftDrive", "Power",     rearLeftDrive.getPower())
-                 .addDebugData("Drivetrain | rearLeftDrive", "Position",  currentPositions.rearLeft);
+        telemetry.addDebugData("Drivetrain | rearLeftDrive", "Direction", rearLeftDrive.getDirection()).addDebugData("Drivetrain | rearLeftDrive", "Power", rearLeftDrive.getPower()).addDebugData("Drivetrain | rearLeftDrive", "Position", currentPositions.rearLeft);
 
 
-        telemetry.addDebugData("Drivetrain | rearRightDrive", "Direction", rearRightDrive.getDirection())
-                 .addDebugData("Drivetrain | rearRightDrive", "Power",     rearRightDrive.getPower())
-                 .addDebugData("Drivetrain | rearRightDrive", "Position",  currentPositions.rearRight);
+        telemetry.addDebugData("Drivetrain | rearRightDrive", "Direction", rearRightDrive.getDirection()).addDebugData("Drivetrain | rearRightDrive", "Power", rearRightDrive.getPower()).addDebugData("Drivetrain | rearRightDrive", "Position", currentPositions.rearRight);
 
 
     }
