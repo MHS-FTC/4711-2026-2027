@@ -36,6 +36,8 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
  * }</pre>
  */
 public class RobotTelemetry {
+    public static final int DEFAULT_UPDATE_INTERVAL_MS = 250;
+    public static final boolean DEFAULT_DEBUG = false;
     /**
      * Instance of {@link Telemetry}. Only accessible through class methods to ensure constancy.
      */
@@ -86,7 +88,7 @@ public class RobotTelemetry {
      * @see RobotTelemetry(Telemetry, double, boolean)
      */
     public RobotTelemetry(@NonNull Telemetry telemetry) {
-        this(telemetry, 100, false);
+        this(telemetry, DEFAULT_UPDATE_INTERVAL_MS, DEFAULT_DEBUG);
     }
 
     /**
@@ -100,7 +102,7 @@ public class RobotTelemetry {
      * @see RobotTelemetry(Telemetry, double, boolean)
      */
     public RobotTelemetry(@NonNull Telemetry telemetry, int updateIntervalMs) {
-        this(telemetry, updateIntervalMs, false);
+        this(telemetry, updateIntervalMs, DEFAULT_DEBUG);
     }
 
     /**
@@ -114,7 +116,7 @@ public class RobotTelemetry {
      * @see RobotTelemetry(Telemetry, double, boolean)
      */
     public RobotTelemetry(@NonNull Telemetry telemetry, boolean debug) {
-        this(telemetry, 100, debug);
+        this(telemetry, DEFAULT_UPDATE_INTERVAL_MS, debug);
     }
 
     /**
