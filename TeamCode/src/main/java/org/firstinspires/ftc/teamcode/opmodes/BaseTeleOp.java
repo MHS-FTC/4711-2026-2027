@@ -19,9 +19,13 @@ import org.firstinspires.ftc.teamcode.utils.status.RobotStatus;
  * the same name, only one will be available.
  */
 public abstract class BaseTeleOp extends OpMode {
-    /** The robot hardware and subsystem container, initialized during {@link #init()}. */
+    /**
+     * The robot hardware and subsystem container, initialized during {@link #init()}.
+     */
     protected Robot robot;
-    /** The driver gamepad mappings, initialized during {@link #init()}. */
+    /**
+     * The driver gamepad mappings, initialized during {@link #init()}.
+     */
     protected Controls controls;
 
     /**
@@ -49,14 +53,17 @@ public abstract class BaseTeleOp extends OpMode {
      * Controls how the {@link Robot} debug state is used, either setting or toggling debug.
      * By default, debug is set.
      */
-    protected void updateDebug() { robot.setDebug(controls.debugToggle()); }
+    protected void updateDebug() {
+        robot.setDebug(controls.debugToggle());
+    }
 
     /**
      * User-defined init method
      * <p>
      * This method will be called once, when the INIT button is pressed.
      */
-    public void init_teleop() {}
+    public void init_teleop() {
+    }
 
     /**
      * User-defined init_loop method
@@ -67,7 +74,8 @@ public abstract class BaseTeleOp extends OpMode {
      * <p>
      * This method is optional. By default, this method takes no action.
      */
-    public void init_loop_teleop() {}
+    public void init_loop_teleop() {
+    }
 
     /**
      * User-defined start method
@@ -78,7 +86,8 @@ public abstract class BaseTeleOp extends OpMode {
      * <p>
      * Example usage: Starting another thread.
      */
-    public void start_teleop() {}
+    public void start_teleop() {
+    }
 
     /**
      * User-defined loop method
@@ -97,7 +106,8 @@ public abstract class BaseTeleOp extends OpMode {
      * <p>
      * This method is optional. By default, this method takes no action.
      */
-    public void stop_teleop() {}
+    public void stop_teleop() {
+    }
 
     @Override
     public void init() {
@@ -108,14 +118,18 @@ public abstract class BaseTeleOp extends OpMode {
     }
 
     @Override
-    public void init_loop() { init_loop_teleop(); }
+    public void init_loop() {
+        init_loop_teleop();
+    }
 
-    @Override public void start() {
+    @Override
+    public void start() {
         start_teleop();
         robot.status.set(RobotStatus.RUNNING);
     }
 
-    @Override public void loop() {
+    @Override
+    public void loop() {
         robot.lynxHubManager.clearBulkCache();
         updateDebug();
         loop_teleop();
@@ -123,5 +137,7 @@ public abstract class BaseTeleOp extends OpMode {
     }
 
     @Override
-    public void stop() { stop_teleop(); }
+    public void stop() {
+        stop_teleop();
+    }
 }
