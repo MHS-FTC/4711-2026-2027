@@ -11,6 +11,7 @@ import org.firstinspires.ftc.teamcode.utils.controls.Input.Controller;
 
 public class Controls {
 
+    private final Gamepad cachedGamepad = new Gamepad();
     private final Gamepad gamepad1;
     private final Gamepad gamepad2;
     private ControlProfile profile;
@@ -43,7 +44,8 @@ public class Controls {
 
     
     private Gamepad getGamepad(Controller controller) {
-        return (controller == Controller.DRIVER_1) ? gamepad1 : gamepad2;
+        cachedGamepad.copy((controller == Controller.DRIVER_1) ? gamepad1 : gamepad2);
+        return cachedGamepad;
     }
 
     public double getAxis(@NonNull AxisBind bind) {
