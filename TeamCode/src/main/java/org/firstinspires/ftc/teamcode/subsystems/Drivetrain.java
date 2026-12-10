@@ -144,10 +144,10 @@ public class Drivetrain implements TelemetryReporter {
     public void driveRobotCentric(double axial, double lateral, double yaw) {
         double max;
 
-        double frontLeftPower = axial + lateral + yaw;
-        double rearLeftPower = axial - lateral + yaw;
-        double frontRightPower = axial - lateral - yaw;
-        double rearRightPower = axial + lateral - yaw;
+        double frontLeftPower = axial + lateral - yaw;
+        double rearLeftPower = axial - lateral - yaw;
+        double frontRightPower = axial - lateral + yaw;
+        double rearRightPower = axial + lateral + yaw;
 
         max = Math.max(Math.abs(frontLeftPower), Math.abs(rearLeftPower));
         max = Math.max(max, Math.abs(frontRightPower));
